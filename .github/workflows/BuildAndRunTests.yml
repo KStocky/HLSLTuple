@@ -1,0 +1,39 @@
+name: Build And Run Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test (${{ matrix.preset }})
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [VS2026, ClangCL]
+    steps:
+      - name: Checkout the repo
+        uses: actions/checkout@v4
+
+      - name: Set up the MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1.13.0
+        with:
+          arch: x64
+
+      - name: Use Clang bundled with Visual Studio
+        if: matrix.preset == 'ClangCL'
+        shell: pwsh
+        run: '"${env:VSINSTALLDIR}VC\Tools\Llvm\x64\bin" >> $env:GITHUB_PATH'
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+
+      - name: Run tests
+        run: ctest --preset ${{ matrix.preset }}

@@ -1,0 +1,54 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 26,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "ClangCL",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/build/ClangCL",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang-cl",
+        "CMAKE_LINKER_TYPE": "MSVC",
+        "CMAKE_AR": "lib"
+      }
+    },
+    {
+      "name": "VS2026",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/VS2026"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "ClangCL",
+      "configurePreset": "ClangCL",
+      "configuration": "Debug"
+    },
+    {
+      "name": "VS2026",
+      "configurePreset": "VS2026",
+      "configuration": "Debug"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "ClangCL",
+      "configurePreset": "ClangCL",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    },
+    {
+      "name": "VS2026",
+      "configurePreset": "VS2026",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    }
+  ]
+}

@@ -43,6 +43,17 @@
 [Bb]uild-*/
 cmake-build-*/
 
+# Visual Studio intermediate and output directories
+.vs/
+ipch/
+[Dd]ebug/
+[Rr]elease/
+[Rr]elWithDebInfo/
+[Mm]inSizeRel/
+x64/
+x86/
+/out/
+
 # CMake generated files
 CMakeFiles/
 CMakeCache.txt
