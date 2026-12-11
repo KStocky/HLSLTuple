@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: [VS2026, ClangCL]
+        preset: [MSVC, ClangCL]
     steps:
       - name: Checkout the repo
         uses: actions/checkout@v4

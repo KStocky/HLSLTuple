@@ -3,7 +3,7 @@
   "root": true,
   "hlsl.virtualDirectoryMappings": {
     "/Tests": "shader",
-    "/Test": "build\\VS2026\\_deps\\stf-src\\src\\Shader"
+    "/Test": "build\\MSVC\\_deps\\stf-src\\src\\Shader"
   },
   "hlsl.preprocessorDefinitions": {
     "STF_ASSERTION_LIBRARY": "\"/Test/STF/AssertionsV1/Framework.hlsli\""

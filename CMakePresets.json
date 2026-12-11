@@ -17,10 +17,14 @@
       }
     },
     {
-      "name": "VS2026",
-      "generator": "Visual Studio 18 2026",
-      "architecture": "x64",
-      "binaryDir": "${sourceDir}/build/VS2026"
+      "name": "MSVC",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/build/MSVC",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "cl",
+        "CMAKE_LINKER_TYPE": "MSVC",
+        "CMAKE_AR": "lib"
+      }
     }
   ],
   "buildPresets": [
@@ -30,8 +34,8 @@
       "configuration": "Debug"
     },
     {
-      "name": "VS2026",
-      "configurePreset": "VS2026",
+      "name": "MSVC",
+      "configurePreset": "MSVC",
       "configuration": "Debug"
     }
   ],
@@ -44,8 +48,8 @@
       "execution": { "noTestsAction": "error" }
     },
     {
-      "name": "VS2026",
-      "configurePreset": "VS2026",
+      "name": "MSVC",
+      "configurePreset": "MSVC",
       "configuration": "Debug",
       "output": { "outputOnFailure": true },
       "execution": { "noTestsAction": "error" }
