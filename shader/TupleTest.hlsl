@@ -1,7 +1,7 @@
 #include "/Test/STF/ShaderTestFramework.hlsli"
 #include "/Test/TTL/type_traits.hlsli"
 
-namespace a
+namespace v1
 {
     template<typename... InTypes>
     struct tuple
@@ -18,10 +18,8 @@ namespace a
     struct tuple_elemment;
 
     template<uint Index, typename T, typename... InOtherTypes>
-    struct tuple_elemment<Index, tuple<T, InOtherTypes...>>
+    struct tuple_elemment<Index, tuple<T, InOtherTypes...>> : tuple_elemment<Index - 1, tuple<InOtherTypes...>>
     {
-        using type = typename tuple_elemment<Index - 1, tuple<InOtherTypes...>>::type;
-        using tuple_type = tuple<InOtherTypes...>;
     };
 
     template<typename T, typename... InOtherTypes>
@@ -30,17 +28,35 @@ namespace a
         using type = T;
         using tuple_type = tuple<T, InOtherTypes...>;
     };
+
+    template<uint Index, typename... InTypes>
+    auto get(const tuple<InTypes...> InTuple)
+    {
+        using tuple_type = typename tuple_elemment<Index, tuple<InTypes...>>::tuple_type;
+        return InTuple.tuple_type::val;
+    }
+
+    static_assert(ttl::is_same_v<tuple_elemment<0, tuple<int, float, bool>>::type, int>);
+    static_assert(ttl::is_same_v<tuple_elemment<1, tuple<int, float, bool>>::type, float>);
+    static_assert(ttl::is_same_v<tuple_elemment<2, tuple<int, float, bool>>::type, bool>);
+
+    static_assert(ttl::is_same_v<__decltype(get<0>(ttl::declval<tuple<int, float, bool>>())), int>);
+    static_assert(ttl::is_same_v<__decltype(get<1>(ttl::declval<tuple<int, float, bool>>())), float>);
+    static_assert(ttl::is_same_v<__decltype(get<2>(ttl::declval<tuple<int, float, bool>>())), bool>);
 }
-
-static_assert(ttl::is_same_v<a::tuple_elemment<0, a::tuple<int, float, bool>>::type, int>);
-static_assert(ttl::is_same_v<a::tuple_elemment<1, a::tuple<int, float, bool>>::type, float>);
-static_assert(ttl::is_same_v<a::tuple_elemment<2, a::tuple<int, float, bool>>::type, bool>);
-
-
-
 
 [numthreads(1, 1, 1)]
 void TupleTest()
 {
-    ASSERT(AreEqual, 42, 42);
+    SCENARIO("tuple tests")
+    {
+        SECTION("v1::tuple tests")
+        {
+            v1::tuple<int, int, int> t = {1, 2, 3};
+
+            ASSERT(AreEqual, v1::get<0>(t), 3);
+            ASSERT(AreEqual, v1::get<1>(t), 2);
+            ASSERT(AreEqual, v1::get<2>(t), 1);
+        }
+    }
 }
