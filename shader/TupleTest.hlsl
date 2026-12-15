@@ -15,15 +15,15 @@ namespace v1
     };
 
     template<uint Index, typename InTupleType>
-    struct tuple_elemment;
+    struct tuple_element;
 
     template<uint Index, typename T, typename... InOtherTypes>
-    struct tuple_elemment<Index, tuple<T, InOtherTypes...>> : tuple_elemment<Index - 1, tuple<InOtherTypes...>>
+    struct tuple_element<Index, tuple<T, InOtherTypes...>> : tuple_element<Index - 1, tuple<InOtherTypes...>>
     {
     };
 
     template<typename T, typename... InOtherTypes>
-    struct tuple_elemment<0, tuple<T, InOtherTypes...>>
+    struct tuple_element<0, tuple<T, InOtherTypes...>>
     {
         using type = T;
         using tuple_type = tuple<T, InOtherTypes...>;
@@ -32,13 +32,13 @@ namespace v1
     template<uint Index, typename... InTypes>
     auto get(const tuple<InTypes...> InTuple)
     {
-        using tuple_type = typename tuple_elemment<Index, tuple<InTypes...>>::tuple_type;
+        using tuple_type = typename tuple_element<Index, tuple<InTypes...>>::tuple_type;
         return InTuple.tuple_type::val;
     }
 
-    static_assert(ttl::is_same_v<tuple_elemment<0, tuple<int, float, bool>>::type, int>);
-    static_assert(ttl::is_same_v<tuple_elemment<1, tuple<int, float, bool>>::type, float>);
-    static_assert(ttl::is_same_v<tuple_elemment<2, tuple<int, float, bool>>::type, bool>);
+    static_assert(ttl::is_same_v<tuple_element<0, tuple<int, float, bool>>::type, int>);
+    static_assert(ttl::is_same_v<tuple_element<1, tuple<int, float, bool>>::type, float>);
+    static_assert(ttl::is_same_v<tuple_element<2, tuple<int, float, bool>>::type, bool>);
 
     static_assert(ttl::is_same_v<__decltype(get<0>(ttl::declval<tuple<int, float, bool>>())), int>);
     static_assert(ttl::is_same_v<__decltype(get<1>(ttl::declval<tuple<int, float, bool>>())), float>);
@@ -115,10 +115,10 @@ namespace v2
     };
 
     template<uint Index, typename InTupleType>
-    struct tuple_elemment;
+    struct tuple_element;
 
     template<uint Index, typename... InOtherTypes>
-    struct tuple_elemment<Index, tuple<InOtherTypes...>>
+    struct tuple_element<Index, tuple<InOtherTypes...>>
     {
         using type = typename tuple_impl<Index, type_list<InOtherTypes...>>::type;
     };
@@ -130,9 +130,85 @@ namespace v2
         return InTuple.tuple_type::val;
     }
 
-    static_assert(ttl::is_same_v<tuple_elemment<0, tuple<int, float, bool>>::type, int>);
-    static_assert(ttl::is_same_v<tuple_elemment<1, tuple<int, float, bool>>::type, float>);
-    static_assert(ttl::is_same_v<tuple_elemment<2, tuple<int, float, bool>>::type, bool>);
+    static_assert(ttl::is_same_v<tuple_element<0, tuple<int, float, bool>>::type, int>);
+    static_assert(ttl::is_same_v<tuple_element<1, tuple<int, float, bool>>::type, float>);
+    static_assert(ttl::is_same_v<tuple_element<2, tuple<int, float, bool>>::type, bool>);
+
+    static_assert(ttl::is_same_v<__decltype(get<0>(ttl::declval<tuple<int, float, bool>>())), int>);
+    static_assert(ttl::is_same_v<__decltype(get<1>(ttl::declval<tuple<int, float, bool>>())), float>);
+    static_assert(ttl::is_same_v<__decltype(get<2>(ttl::declval<tuple<int, float, bool>>())), bool>);
+}
+
+namespace v3
+{
+    struct empty{};
+
+    template<typename T, typename TupleImplType>
+    struct tuple_impl : TupleImplType
+    {
+        T val;
+    };
+
+    template<typename TupleImplType, typename... InTypes>
+    struct build_tuple_impl;
+
+    template<typename TupleImplType>
+    struct build_tuple_impl<TupleImplType>
+    {
+        using type = TupleImplType;
+    };
+
+    template<typename TupleImplType, typename T, typename... InOtherTypes>
+    struct build_tuple_impl<TupleImplType, T, InOtherTypes...>
+        : build_tuple_impl<tuple_impl<T, TupleImplType>, InOtherTypes...>
+    {
+    };
+
+    template<typename... InTypes>
+    struct tuple : build_tuple_impl<empty, InTypes...>::type
+    {
+    };
+
+    template<uint Index, typename TupleImplType>
+    struct tuple_impl_element;
+
+    template<uint Index, typename T, typename TupleImplType>
+    struct tuple_impl_element<Index, tuple_impl<T, TupleImplType>> 
+        : tuple_impl_element<Index - 1, TupleImplType>
+    {
+    };
+
+    template<typename T, typename TupleImplType>
+    struct tuple_impl_element<0, tuple_impl<T, TupleImplType>>
+    {
+        using type = T;
+        using tuple_type = tuple_impl<T, TupleImplType>;
+    };
+
+    template<uint Index, typename InTupleType>
+    struct tuple_element;
+
+    template<uint Index, typename T, typename... InOtherTypes>
+    struct tuple_element<Index, tuple<T, InOtherTypes...>>
+    {
+        using impl_type = tuple_impl_element<
+                            sizeof...(InOtherTypes) - Index, 
+                            typename build_tuple_impl<empty, T, InOtherTypes...>::type
+                          >;
+        using type = typename impl_type::type;
+        using tuple_type = typename impl_type::tuple_type;
+    };
+
+    template<uint Index, typename... InTypes>
+    auto get(const tuple<InTypes...> InTuple)
+    {
+        using tuple_type = typename tuple_element<Index, tuple<InTypes...>>::tuple_type;
+        return InTuple.tuple_type::val;
+    }
+
+    static_assert(ttl::is_same_v<tuple_element<0, tuple<int, float, bool>>::type, int>);
+    static_assert(ttl::is_same_v<tuple_element<1, tuple<int, float, bool>>::type, float>);
+    static_assert(ttl::is_same_v<tuple_element<2, tuple<int, float, bool>>::type, bool>);
 
     static_assert(ttl::is_same_v<__decltype(get<0>(ttl::declval<tuple<int, float, bool>>())), int>);
     static_assert(ttl::is_same_v<__decltype(get<1>(ttl::declval<tuple<int, float, bool>>())), float>);
@@ -160,6 +236,15 @@ void TupleTest()
             ASSERT(AreEqual, v2::get<0>(t), 1);
             ASSERT(AreEqual, v2::get<1>(t), 2);
             ASSERT(AreEqual, v2::get<2>(t), 3);
+        }
+
+        SECTION("v3::tuple tests")
+        {
+            v3::tuple<int, int, int> t = {1, 2, 3};
+
+            ASSERT(AreEqual, v3::get<0>(t), 1);
+            ASSERT(AreEqual, v3::get<1>(t), 2);
+            ASSERT(AreEqual, v3::get<2>(t), 3);
         }
     }
 }
