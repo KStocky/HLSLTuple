@@ -45,6 +45,100 @@ namespace v1
     static_assert(ttl::is_same_v<__decltype(get<2>(ttl::declval<tuple<int, float, bool>>())), bool>);
 }
 
+namespace v2
+{
+    template<typename... Ts>
+    struct type_list{};
+
+    template<uint Index, typename InTypeListType>
+    struct type_list_elemment;
+
+    template<uint Index, typename T, typename... InOtherTypes>
+    struct type_list_elemment<Index, type_list<T, InOtherTypes...>> : type_list_elemment<Index - 1, type_list<InOtherTypes...>>
+    {
+    };
+
+    template<typename T, typename... InOtherTypes>
+    struct type_list_elemment<0, type_list<T, InOtherTypes...>>
+    {
+        using type = T;
+        using type_list_type = type_list<T, InOtherTypes...>;
+    };
+
+    template<uint Index, typename TypeListType, typename... RemainingTypes>
+    struct indexed_type_list_elem;
+
+    template<uint Index, typename T, typename... InOtherTypes, typename... RemainingTypes>
+    struct indexed_type_list_elem<Index, type_list<InOtherTypes...>, T, RemainingTypes...> 
+        : indexed_type_list_elem<Index + 1, type_list<InOtherTypes...>, RemainingTypes...>
+    {
+        using base = indexed_type_list_elem<Index + 1, type_list<InOtherTypes...>, RemainingTypes...>;
+        
+        using base::get;
+
+        static T get(ttl::integral_constant<uint, Index>);
+    };
+
+    template<typename T, typename... InOtherTypes>
+    struct indexed_type_list_elem<sizeof...(InOtherTypes) - 1, type_list<InOtherTypes...>, T>
+    {
+        static T get(ttl::integral_constant<uint, sizeof...(InOtherTypes) - 1>);
+    };
+
+    template<typename... InTypes>
+    struct indexed_type_list
+        : indexed_type_list_elem<0, type_list<InTypes...>, InTypes...>
+    {
+    };
+
+    template<uint Index, typename TypeList>
+    struct tuple_impl;
+
+    template<uint Index, typename... InOtherTypes>
+    struct tuple_impl<Index, type_list<InOtherTypes...>> 
+        : tuple_impl<Index - 1, type_list<InOtherTypes...>>
+    {
+        using type = __decltype(indexed_type_list<InOtherTypes...>::get((ttl::integral_constant<uint, Index>)0));
+        type val;
+    };
+
+    template<typename... InOtherTypes>
+    struct tuple_impl<0, type_list<InOtherTypes...>>
+    {
+        using type = __decltype(indexed_type_list<InOtherTypes...>::get((ttl::integral_constant<uint, 0>)0));
+        type val;
+    };
+
+    template<typename... InTypes>
+    struct tuple : tuple_impl<sizeof...(InTypes) - 1, type_list<InTypes...>>
+    {
+    };
+
+    template<uint Index, typename InTupleType>
+    struct tuple_elemment;
+
+    template<uint Index, typename... InOtherTypes>
+    struct tuple_elemment<Index, tuple<InOtherTypes...>>
+    {
+        using type = typename tuple_impl<Index, type_list<InOtherTypes...>>::type;
+    };
+
+    template<uint Index, typename... InTypes>
+    auto get(const tuple<InTypes...> InTuple)
+    {
+        using tuple_type = tuple_impl<Index, type_list<InTypes...>>;
+        return InTuple.tuple_type::val;
+    }
+
+    static_assert(ttl::is_same_v<tuple_elemment<0, tuple<int, float, bool>>::type, int>);
+    static_assert(ttl::is_same_v<tuple_elemment<1, tuple<int, float, bool>>::type, float>);
+    static_assert(ttl::is_same_v<tuple_elemment<2, tuple<int, float, bool>>::type, bool>);
+
+    static_assert(ttl::is_same_v<__decltype(get<0>(ttl::declval<tuple<int, float, bool>>())), int>);
+    static_assert(ttl::is_same_v<__decltype(get<1>(ttl::declval<tuple<int, float, bool>>())), float>);
+    static_assert(ttl::is_same_v<__decltype(get<2>(ttl::declval<tuple<int, float, bool>>())), bool>);
+}
+
 [numthreads(1, 1, 1)]
 void TupleTest()
 {
@@ -57,6 +151,15 @@ void TupleTest()
             ASSERT(AreEqual, v1::get<0>(t), 3);
             ASSERT(AreEqual, v1::get<1>(t), 2);
             ASSERT(AreEqual, v1::get<2>(t), 1);
+        }
+
+        SECTION("v2::tuple tests")
+        {
+            v2::tuple<int, int, int> t = {1, 2, 3};
+
+            ASSERT(AreEqual, v2::get<0>(t), 1);
+            ASSERT(AreEqual, v2::get<1>(t), 2);
+            ASSERT(AreEqual, v2::get<2>(t), 3);
         }
     }
 }
