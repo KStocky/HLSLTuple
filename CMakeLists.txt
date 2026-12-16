@@ -34,8 +34,10 @@ include(STF)
 add_executable(HLSLTupleTests
     test/TupleTest.cpp
     test/TupleBenchmarkTest.cpp
+    test/ReturnValuesTest.cpp
     benchmark/TupleBenchmarkWorkload.cpp
     shader/TupleTest.hlsl
+    shader/ReturnValues.hlsl
     shader/TupleV1.hlsli
     shader/TupleV2.hlsli
     shader/TupleV3.hlsli
@@ -44,7 +46,7 @@ add_executable(HLSLTupleTests
 )
 
 # STF compiles shaders at runtime rather than through Visual Studio.
-set_source_files_properties(shader/TupleTest.hlsl PROPERTIES HEADER_FILE_ONLY TRUE)
+set_source_files_properties(shader/TupleTest.hlsl shader/ReturnValues.hlsl PROPERTIES HEADER_FILE_ONLY TRUE)
 set_target_properties(HLSLTupleTests PROPERTIES
     VS_DEBUGGER_WORKING_DIRECTORY "$<TARGET_FILE_DIR:HLSLTupleTests>"
 )
