@@ -37,10 +37,10 @@ namespace v1
     }
 
     template<uint Index, typename T, typename... InTypes>
-    void set(out tuple<InTypes...> InTuple, const T InValue)
+    void set(inout tuple<InTypes...> InOutTuple, const T InValue)
     {
         using tuple_type = typename tuple_element<Index, tuple<InTypes...>>::tuple_type;
-        InTuple.tuple_type::val = InValue;
+        InOutTuple.tuple_type::val = InValue;
     }
 
     static_assert(ttl::is_same_v<tuple_element<0, tuple<int, float, bool>>::type, int>);
@@ -138,10 +138,10 @@ namespace v2
     }
 
     template<uint Index, typename T, typename... InTypes>
-    void set(out tuple<InTypes...> InTuple, const T InValue)
+    void set(inout tuple<InTypes...> InOutTuple, const T InValue)
     {
         using tuple_type = tuple_impl<Index, type_list<InTypes...>>;
-        InTuple.tuple_type::val = InValue;
+        InOutTuple.tuple_type::val = InValue;
     }
 
     static_assert(ttl::is_same_v<tuple_element<0, tuple<int, float, bool>>::type, int>);
@@ -221,10 +221,10 @@ namespace v3
     }
 
     template<uint Index, typename T, typename... InTypes>
-    void set(out tuple<InTypes...> InTuple, const T InValue)
+    void set(inout tuple<InTypes...> InOutTuple, const T InValue)
     {
         using tuple_type = typename tuple_element<Index, tuple<InTypes...>>::tuple_type;
-        InTuple.tuple_type::val = InValue;
+        InOutTuple.tuple_type::val = InValue;
     }
 
     static_assert(ttl::is_same_v<tuple_element<0, tuple<int, float, bool>>::type, int>);
@@ -246,10 +246,16 @@ namespace v4
         T val;
 
         using TupleImplType::get_impl;
+        using TupleImplType::set_impl;
 
         T get_impl(ttl::integral_constant<uint, Index>) const 
         {
             return val;
+        }
+
+        void set_impl(ttl::integral_constant<uint, Index>, const T InValue)
+        {
+            val = InValue;
         }
     };
 
@@ -261,6 +267,11 @@ namespace v4
         T get_impl(ttl::integral_constant<uint, 0>) const 
         {
             return val;
+        }
+
+        void set_impl(ttl::integral_constant<uint, 0>, const T InValue)
+        {
+            val = InValue;
         }
     };
 
@@ -288,6 +299,12 @@ namespace v4
     auto get(const tuple<InTypes...> InTuple)
     {
         return InTuple.template get_impl((ttl::integral_constant<uint, Index>)0);
+    }
+
+    template<uint Index, typename T, typename... InTypes>
+    void set(inout tuple<InTypes...> InOutTuple, const T InValue)
+    {
+        InOutTuple.template set_impl((ttl::integral_constant<uint, Index>)0, InValue);
     }
 
     template<uint Index, typename InTupleType>
@@ -438,6 +455,14 @@ void TupleTest()
             ASSERT(AreEqual, v4::get<0>(t), 1);
             ASSERT(AreEqual, v4::get<1>(t), 2);
             ASSERT(AreEqual, v4::get<2>(t), 3);
+
+            v4::set<0>(t, 10);
+            v4::set<1>(t, 20);
+            v4::set<2>(t, 30);
+
+            ASSERT(AreEqual, v4::get<0>(t), 10);
+            ASSERT(AreEqual, v4::get<1>(t), 20);
+            ASSERT(AreEqual, v4::get<2>(t), 30);
         }
 
         SECTION("v5::tuple tests")
