@@ -16,12 +16,25 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(stf)
 
+set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+set(BENCHMARK_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+set(BENCHMARK_ENABLE_WERROR OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+    google_benchmark
+    GIT_REPOSITORY https://github.com/google/benchmark.git
+    GIT_TAG v1.9.4
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(google_benchmark)
+
 list(APPEND CMAKE_MODULE_PATH "${stf_SOURCE_DIR}/cmake")
 include(AssetDependencyManagement)
 include(STF)
 
 add_executable(HLSLTupleTests
     test/TupleTest.cpp
+    test/TupleBenchmarkTest.cpp
+    benchmark/TupleBenchmarkWorkload.cpp
     shader/TupleTest.hlsl
     shader/TupleV1.hlsli
     shader/TupleV2.hlsli
@@ -40,3 +53,16 @@ set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT HLSLTupleTests)
 asset_dependency_init(HLSLTupleTests)
 target_add_asset_directory(HLSLTupleTests "${CMAKE_CURRENT_SOURCE_DIR}/shader" "/Shader")
 add_stf_with_catch2(HLSLTupleTests)
+
+add_executable(HLSLTupleBenchmarks EXCLUDE_FROM_ALL
+    benchmark/TupleBenchmark.cpp
+    benchmark/TupleBenchmarkWorkload.cpp
+)
+target_link_libraries(HLSLTupleBenchmarks PRIVATE benchmark::benchmark_main ShaderTestFramework)
+set_target_properties(HLSLTupleBenchmarks PROPERTIES
+    VS_DEBUGGER_WORKING_DIRECTORY "$<TARGET_FILE_DIR:HLSLTupleBenchmarks>"
+)
+
+asset_dependency_init(HLSLTupleBenchmarks)
+target_add_asset_directory(HLSLTupleBenchmarks "${CMAKE_CURRENT_SOURCE_DIR}/shader" "/Shader")
+copy_all_dependent_assets(HLSLTupleBenchmarks)

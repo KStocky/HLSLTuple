@@ -37,6 +37,18 @@
       "name": "MSVC",
       "configurePreset": "MSVC",
       "configuration": "Debug"
+    },
+    {
+      "name": "ClangCL-Benchmarks",
+      "configurePreset": "ClangCL",
+      "configuration": "Release",
+      "targets": ["HLSLTupleBenchmarks"]
+    },
+    {
+      "name": "MSVC-Benchmarks",
+      "configurePreset": "MSVC",
+      "configuration": "Release",
+      "targets": ["HLSLTupleBenchmarks"]
     }
   ],
   "testPresets": [

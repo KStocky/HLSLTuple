@@ -15,12 +15,7 @@ uint benchmark_read(BenchmarkValue<Id> value)
     return value.value;
 }
 
-uint benchmark_evaluate(uint input)
-{
-    uint result = 0;
-#include BENCHMARK_CASES
-    return result;
-}
+uint benchmark_evaluate(uint input);
 
 StructuredBuffer<uint> Input : register(t0);
 RWStructuredBuffer<uint> Output : register(u0);
