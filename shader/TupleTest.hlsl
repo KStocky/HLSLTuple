@@ -4,6 +4,7 @@
 #include "/Tests/TupleV3.hlsli"
 #include "/Tests/TupleV4.hlsli"
 #include "/Tests/TupleV5.hlsli"
+#include "/Tests/TupleV6.hlsli"
 
 [numthreads(1, 1, 1)]
 void TupleTest()
@@ -93,6 +94,23 @@ void TupleTest()
             ASSERT(AreEqual, v5::get<0>(t), 10);
             ASSERT(AreEqual, v5::get<1>(t), 20);
             ASSERT(AreEqual, v5::get<2>(t), 30);
+        }
+
+        SECTION("v6::tuple tests")
+        {
+            v6::tuple<int, int, int> t = {1, 2, 3};
+
+            ASSERT(AreEqual, v6::get<0>(t), 1);
+            ASSERT(AreEqual, v6::get<1>(t), 2);
+            ASSERT(AreEqual, v6::get<2>(t), 3);
+
+            v6::set<0>(t, 10);
+            v6::set<1>(t, 20);
+            v6::set<2>(t, 30);
+
+            ASSERT(AreEqual, v6::get<0>(t), 10);
+            ASSERT(AreEqual, v6::get<1>(t), 20);
+            ASSERT(AreEqual, v6::get<2>(t), 30);
         }
     }
 }
