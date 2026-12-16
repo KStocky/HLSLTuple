@@ -64,10 +64,14 @@ TEST_CASE("Tuple benchmark sources isolate versions and preserve v1 initializati
         const auto source = tb::MakeShaderSource(cases, version);
         const auto workload = tb::MakeCaseSource(cases, version);
         REQUIRE(source.find(workload) != std::string::npos);
-        for (int index = 1; index <= 5; ++index)
+        for (const std::string_view candidate : tb::Versions)
         {
-            const auto include = "#include \"/Tests/TupleV" + std::to_string(index) + ".hlsli\"";
-            REQUIRE((source.find(include) != std::string::npos) == (version == "v" + std::to_string(index)));
+            if (candidate == "direct")
+            {
+                continue;
+            }
+            const auto include = "#include \"/Tests/TupleV" + std::string(candidate.substr(1)) + ".hlsli\"";
+            REQUIRE((source.find(include) != std::string::npos) == (version == candidate));
         }
         if (version == "direct")
         {

@@ -105,3 +105,9 @@ BENCHMARK_CAPTURE(CompileTuple, v5_suffix, "v5", "suffix")->Apply(Workloads);
 BENCHMARK_CAPTURE(CompileTuple, v5_unrelated, "v5", "unrelated")->Apply(Workloads);
 BENCHMARK_CAPTURE(CompileTuple, v5_repeated, "v5", "repeated")->Apply(Workloads);
 BENCHMARK_CAPTURE(CompileTuple, v5_mixed, "v5", "mixed")->Apply(Workloads);
+
+BENCHMARK_CAPTURE(CompileTuple, v6_prefix, "v6", "prefix")->Apply(Workloads);
+BENCHMARK_CAPTURE(CompileTuple, v6_suffix, "v6", "suffix")->Apply(Workloads);
+BENCHMARK_CAPTURE(CompileTuple, v6_unrelated, "v6", "unrelated")->Apply(Workloads);
+BENCHMARK_CAPTURE(CompileTuple, v6_repeated, "v6", "repeated")->Apply(Workloads);
+BENCHMARK_CAPTURE(CompileTuple, v6_mixed, "v6", "mixed")->Apply(Workloads);

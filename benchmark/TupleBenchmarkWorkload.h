@@ -7,7 +7,7 @@
 
 namespace tuple_benchmark
 {
-    inline constexpr std::array Versions{"direct", "v1", "v2", "v3", "v4", "v5"};
+    inline constexpr std::array Versions{"direct", "v1", "v2", "v3", "v4", "v5", "v6"};
     inline constexpr std::array Scenarios{"prefix", "suffix", "unrelated", "repeated", "mixed"};
     using Tuple = std::vector<std::string>;
     using Cases = std::vector<Tuple>;
