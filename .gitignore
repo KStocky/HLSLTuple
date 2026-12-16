@@ -77,3 +77,6 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Python benchmark runner
+__pycache__/
