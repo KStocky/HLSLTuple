@@ -137,6 +137,13 @@ namespace v2
         return InTuple.tuple_type::val;
     }
 
+    template<uint Index, typename T, typename... InTypes>
+    void set(out tuple<InTypes...> InTuple, const T InValue)
+    {
+        using tuple_type = tuple_impl<Index, type_list<InTypes...>>;
+        InTuple.tuple_type::val = InValue;
+    }
+
     static_assert(ttl::is_same_v<tuple_element<0, tuple<int, float, bool>>::type, int>);
     static_assert(ttl::is_same_v<tuple_element<1, tuple<int, float, bool>>::type, float>);
     static_assert(ttl::is_same_v<tuple_element<2, tuple<int, float, bool>>::type, bool>);
@@ -390,6 +397,14 @@ void TupleTest()
             ASSERT(AreEqual, v2::get<0>(t), 1);
             ASSERT(AreEqual, v2::get<1>(t), 2);
             ASSERT(AreEqual, v2::get<2>(t), 3);
+
+            v2::set<0>(t, 10);
+            v2::set<1>(t, 20);
+            v2::set<2>(t, 30);
+
+            ASSERT(AreEqual, v2::get<0>(t), 10);
+            ASSERT(AreEqual, v2::get<1>(t), 20);
+            ASSERT(AreEqual, v2::get<2>(t), 30);
         }
 
         SECTION("v3::tuple tests")
