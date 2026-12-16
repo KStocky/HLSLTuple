@@ -287,6 +287,73 @@ namespace v4
     static_assert(ttl::is_same_v<__decltype(get<2>(ttl::declval<tuple<int, float, bool>>())), bool>);
 }
 
+namespace v5
+{
+    struct empty{};
+
+    template<uint Index, typename T, typename TupleImplType>
+    struct tuple_impl : TupleImplType
+    {
+        T val;
+
+        using TupleImplType::get_type;
+
+        static tuple_impl get_type(ttl::integral_constant<uint, Index>);
+    };
+
+    template<typename T>
+    struct tuple_impl<0, T, empty>
+    {
+        T val;
+
+        static tuple_impl get_type(ttl::integral_constant<uint, 0>);
+    };
+
+    template<uint Index, typename TupleImplType, typename... InTypes>
+    struct build_tuple_impl;
+
+    template<uint Index, typename TupleImplType>
+    struct build_tuple_impl<Index, TupleImplType>
+    {
+        using type = TupleImplType;
+    };
+
+    template<uint Index, typename TupleImplType, typename T, typename... InOtherTypes>
+    struct build_tuple_impl<Index, TupleImplType, T, InOtherTypes...>
+        : build_tuple_impl<Index + 1, tuple_impl<Index, T, TupleImplType>, InOtherTypes...>
+    {
+    };
+
+    template<typename... InTypes>
+    struct tuple : build_tuple_impl<0, empty, InTypes...>::type
+    {
+    };
+
+    template<uint Index, typename... InTypes>
+    auto get(const tuple<InTypes...> InTuple)
+    {
+        using tuple_type = __decltype(tuple<InTypes...>::get_type((ttl::integral_constant<uint, Index>)0));
+        return InTuple.tuple_type::val;
+    }
+
+    template<uint Index, typename InTupleType>
+    struct tuple_element;
+
+    template<uint Index, typename... InTypes>
+    struct tuple_element<Index, tuple<InTypes...>>
+    {
+        using type = __decltype(get<Index>((tuple<InTypes...>)0));
+    };
+
+    static_assert(ttl::is_same_v<tuple_element<0, tuple<int, float, bool>>::type, int>);
+    static_assert(ttl::is_same_v<tuple_element<1, tuple<int, float, bool>>::type, float>);
+    static_assert(ttl::is_same_v<tuple_element<2, tuple<int, float, bool>>::type, bool>);
+
+    static_assert(ttl::is_same_v<__decltype(get<0>(ttl::declval<tuple<int, float, bool>>())), int>);
+    static_assert(ttl::is_same_v<__decltype(get<1>(ttl::declval<tuple<int, float, bool>>())), float>);
+    static_assert(ttl::is_same_v<__decltype(get<2>(ttl::declval<tuple<int, float, bool>>())), bool>);
+}
+
 [numthreads(1, 1, 1)]
 void TupleTest()
 {
@@ -326,6 +393,15 @@ void TupleTest()
             ASSERT(AreEqual, v4::get<0>(t), 1);
             ASSERT(AreEqual, v4::get<1>(t), 2);
             ASSERT(AreEqual, v4::get<2>(t), 3);
+        }
+
+        SECTION("v5::tuple tests")
+        {
+            v5::tuple<int, int, int> t = {1, 2, 3};
+
+            ASSERT(AreEqual, v5::get<0>(t), 1);
+            ASSERT(AreEqual, v5::get<1>(t), 2);
+            ASSERT(AreEqual, v5::get<2>(t), 3);
         }
     }
 }
