@@ -31,22 +31,34 @@ list(APPEND CMAKE_MODULE_PATH "${stf_SOURCE_DIR}/cmake")
 include(AssetDependencyManagement)
 include(STF)
 
-add_executable(HLSLTupleTests
-    test/TupleTest.cpp
-    test/TupleBenchmarkTest.cpp
-    test/ReturnValuesTest.cpp
-    benchmark/TupleBenchmarkWorkload.cpp
-    shader/TupleTest.hlsl
-    shader/ReturnValues.hlsl
+set(TUPLE_IMPLEMENTATION_HEADERS
     shader/TupleV1.hlsli
     shader/TupleV2.hlsli
     shader/TupleV3.hlsli
     shader/TupleV4.hlsli
     shader/TupleV5.hlsli
+    shader/TupleV6.hlsli
+)
+
+add_executable(HLSLTupleTests
+    test/TupleTest.cpp
+    test/TupleBenchmarkTest.cpp
+    test/ReturnValuesTest.cpp
+    benchmark/TupleBenchmarkWorkload.cpp
+    benchmark/TupleBenchmarkWorkload.h
+    shader/TupleTest.hlsl
+    shader/ReturnValues.hlsl
+    ${TUPLE_IMPLEMENTATION_HEADERS}
 )
 
 # STF compiles shaders at runtime rather than through Visual Studio.
-set_source_files_properties(shader/TupleTest.hlsl shader/ReturnValues.hlsl PROPERTIES HEADER_FILE_ONLY TRUE)
+set_source_files_properties(
+    shader/TupleTest.hlsl
+    shader/ReturnValues.hlsl
+    shader/TupleBenchmark.hlsl
+    ${TUPLE_IMPLEMENTATION_HEADERS}
+    PROPERTIES HEADER_FILE_ONLY TRUE
+)
 set_target_properties(HLSLTupleTests PROPERTIES
     VS_DEBUGGER_WORKING_DIRECTORY "$<TARGET_FILE_DIR:HLSLTupleTests>"
 )
@@ -59,6 +71,9 @@ add_stf_with_catch2(HLSLTupleTests)
 add_executable(HLSLTupleBenchmarks EXCLUDE_FROM_ALL
     benchmark/TupleBenchmark.cpp
     benchmark/TupleBenchmarkWorkload.cpp
+    benchmark/TupleBenchmarkWorkload.h
+    shader/TupleBenchmark.hlsl
+    ${TUPLE_IMPLEMENTATION_HEADERS}
 )
 target_link_libraries(HLSLTupleBenchmarks PRIVATE benchmark::benchmark_main ShaderTestFramework)
 set_target_properties(HLSLTupleBenchmarks PROPERTIES
