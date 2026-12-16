@@ -374,6 +374,13 @@ namespace v5
         return InTuple.tuple_type::val;
     }
 
+    template<uint Index, typename T, typename... InTypes>
+    void set(inout tuple<InTypes...> InOutTuple, const T InValue)
+    {
+        using tuple_type = __decltype(tuple<InTypes...>::get_type((ttl::integral_constant<uint, Index>)0));
+        InOutTuple.tuple_type::val = InValue;
+    }
+
     template<uint Index, typename InTupleType>
     struct tuple_element;
 
@@ -472,6 +479,14 @@ void TupleTest()
             ASSERT(AreEqual, v5::get<0>(t), 1);
             ASSERT(AreEqual, v5::get<1>(t), 2);
             ASSERT(AreEqual, v5::get<2>(t), 3);
+
+            v5::set<0>(t, 10);
+            v5::set<1>(t, 20);
+            v5::set<2>(t, 30);
+
+            ASSERT(AreEqual, v5::get<0>(t), 10);
+            ASSERT(AreEqual, v5::get<1>(t), 20);
+            ASSERT(AreEqual, v5::get<2>(t), 30);
         }
     }
 }
