@@ -23,6 +23,11 @@ include(STF)
 add_executable(HLSLTupleTests
     test/TupleTest.cpp
     shader/TupleTest.hlsl
+    shader/TupleV1.hlsli
+    shader/TupleV2.hlsli
+    shader/TupleV3.hlsli
+    shader/TupleV4.hlsli
+    shader/TupleV5.hlsli
 )
 
 # STF compiles shaders at runtime rather than through Visual Studio.
