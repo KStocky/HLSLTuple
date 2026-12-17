@@ -68,6 +68,11 @@ namespace v6
         using tuple_type = typename impl_type::tuple_type;
     };
 
+    template<uint Index, typename... InTypes>
+    struct tuple_element<Index, const tuple<InTypes...>> : tuple_element<Index, tuple<InTypes...>>
+    {
+    };
+
     template<typename TupleType>
     struct tuple_size;
 
@@ -97,6 +102,10 @@ namespace v6
     static_assert(ttl::is_same_v<tuple_element<0, tuple<int, float, bool>>::type, int>);
     static_assert(ttl::is_same_v<tuple_element<1, tuple<int, float, bool>>::type, float>);
     static_assert(ttl::is_same_v<tuple_element<2, tuple<int, float, bool>>::type, bool>);
+
+    static_assert(ttl::is_same_v<tuple_element<0, const tuple<int, float, bool>>::type, int>);
+    static_assert(ttl::is_same_v<tuple_element<1, const tuple<int, float, bool>>::type, float>);
+    static_assert(ttl::is_same_v<tuple_element<2, const tuple<int, float, bool>>::type, bool>);
 
     static_assert(ttl::is_same_v<__decltype(get<0>(ttl::declval<tuple<int, float, bool>>())), int>);
     static_assert(ttl::is_same_v<__decltype(get<1>(ttl::declval<tuple<int, float, bool>>())), float>);
