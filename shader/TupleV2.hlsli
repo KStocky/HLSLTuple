@@ -80,6 +80,15 @@ namespace v2
         using type = typename tuple_impl<Index, type_list<InOtherTypes...>>::type;
     };
 
+    template<typename TupleType>
+    struct tuple_size;
+
+    template<typename... InTypes>
+    struct tuple_size<tuple<InTypes...>> : ttl::integral_constant<uint, sizeof...(InTypes)>{};
+
+    template<typename TupleType>
+    static const uint tuple_size_v = tuple_size<TupleType>::value;
+
     template<uint Index, typename... InTypes>
     auto get(const tuple<InTypes...> InTuple)
     {
@@ -101,4 +110,7 @@ namespace v2
     static_assert(ttl::is_same_v<__decltype(get<0>(ttl::declval<tuple<int, float, bool>>())), int>);
     static_assert(ttl::is_same_v<__decltype(get<1>(ttl::declval<tuple<int, float, bool>>())), float>);
     static_assert(ttl::is_same_v<__decltype(get<2>(ttl::declval<tuple<int, float, bool>>())), bool>);
+
+    static_assert(tuple_size_v<tuple<int, float, bool>> == 3);
+    static_assert(tuple_size_v<tuple<int>> == 1);
 }
