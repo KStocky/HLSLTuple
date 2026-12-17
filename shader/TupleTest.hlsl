@@ -7,38 +7,70 @@
 #include "/Tests/TupleV5.hlsli"
 #include "/Tests/TupleV6.hlsli"
 
-#define TTL_IS_EMPTY_N( \
-          _1,  _2,  _3,  _4,  _5,  _6,  _7,  _8,  _9, _10, \
-         _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, \
-         _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, \
-         _31, _32, _33, _34, _35, _36, _37, _38, _39, _40, \
-         _41, _42, _43, _44, _45, _46, _47, _48, _49, _50, \
-         _51, _52, _53, _54, _55, _56, _57, _58, _59, _60, \
-         _61, _62, _63, N, ...) N
+#define TUP_TEMP_NAME(InId) TTL_JOIN(TUP_TEMP_, InId)
 
-#define TTL_IS_EMPTY_RSEQ_N()                    \
-         0, 0, 0,                                \
-         0, 0, 0, 0, 0, 0, 0, 0, 0, 0,           \
-         0, 0, 0, 0, 0, 0, 0, 0, 0, 0,           \
-         0, 0, 0, 0, 0, 0, 0, 0, 0, 0,           \
-         0, 0, 0, 0, 0, 0, 0, 0, 0, 0,           \
-         0, 0, 0, 0, 0, 0, 0, 0, 0, 0,           \
-         0, 0, 0, 0, 0, 0, 0, 0, 0, 1
+#define TUP_BIND_ELEM_1(InId, InStartIndex, InName) \
+    const auto InName = v6::get<InStartIndex>(TUP_TEMP_NAME(InId));
 
-#define TTL_IS_EMPTY_IMPL(...) TTL_IS_EMPTY_N(__VA_ARGS__)    
+#define TUP_BIND_ELEM_2(InId, InStartIndex, InName, ...) \
+    TUP_BIND_ELEM_1(InId, InStartIndex, InName) \
+    TUP_BIND_ELEM_1(InId, InStartIndex + 1, __VA_ARGS__)
 
-#define TTL_IS_EMPTY(...) TTL_IS_EMPTY_IMPL(Ignored, ##__VA_ARGS__, TTL_IS_EMPTY_RSEQ_N())
+#define TUP_BIND_ELEM_3(InId, InStartIndex, InName, ...) \
+    TUP_BIND_ELEM_1(InId, InStartIndex, InName) \
+    TUP_BIND_ELEM_2(InId, InStartIndex + 1, __VA_ARGS__)
+
+#define TUP_BIND_ELEM_4(InId, InStartIndex, InName, ...) \
+    TUP_BIND_ELEM_1(InId, InStartIndex, InName) \
+    TUP_BIND_ELEM_3(InId, InStartIndex + 1, __VA_ARGS__)
+
+#define TUP_BIND_ELEM_5(InId, InStartIndex, InName, ...) \
+    TUP_BIND_ELEM_1(InId, InStartIndex, InName) \
+    TUP_BIND_ELEM_4(InId, InStartIndex + 1, __VA_ARGS__)
+
+#define TUP_BIND_IMPL(InTuple, InId, InNumArgs, ...) \
+    const auto TUP_TEMP_NAME(InId) = InTuple; \
+    TTL_JOIN_MACRO(TUP_BIND_ELEM_, InNumArgs, InId, 0, __VA_ARGS__)
+
+
+#define TUP_BIND(InTuple, ...) \
+    TUP_BIND_IMPL(InTuple, __LINE__, TTL_NUM_ARGS(__VA_ARGS__), ##__VA_ARGS__)
+
+template<typename... InTypes>
+static auto make(InTypes... InArgs)
+{
+    const v6::tuple<InTypes...> ret = {InArgs...};    
+    return ret;
+}
 
 [numthreads(1, 1, 1)]
 void TupleTest()
 {
     SCENARIO("tuple tests")
     {
-        SECTION("IsEmpty tests")
+        SECTION("TUP_BIND tests")
         {
-            ASSERT(IsTrue, TTL_IS_EMPTY());
-            ASSERT(IsFalse, TTL_IS_EMPTY(1));
-            ASSERT(IsFalse, TTL_IS_EMPTY(1, 2));
+            const auto t = make(1, 2, 3);
+            TUP_BIND(t, a, b, c);
+            ASSERT(AreEqual, a, 1);
+            ASSERT(AreEqual, b, 2);
+            ASSERT(AreEqual, c, 3);
+
+
+            const auto t2 = make(4, 5.0);
+            TUP_BIND(t2, x, y);
+            ASSERT(AreEqual, x, 4);
+            ASSERT(AreEqual, y, 5.0);
+
+            const auto t3 = make(6);
+            TUP_BIND(t3, z);
+            ASSERT(AreEqual, z, 6);
+
+            TUP_BIND(make(7, 8.0, 9, 10.0), p, q, r, s);
+            ASSERT(AreEqual, p, 7);
+            ASSERT(AreEqual, q, 8.0);
+            ASSERT(AreEqual, r, 9);
+            ASSERT(AreEqual, s, 10.0);
         }
 
         SECTION("v1::tuple tests")
