@@ -74,6 +74,9 @@ namespace v6
     template<typename... InTypes>
     struct tuple_size<tuple<InTypes...>> : ttl::integral_constant<uint, sizeof...(InTypes)>{};
 
+    template<typename... InTypes>
+    struct tuple_size<const tuple<InTypes...>> : ttl::integral_constant<uint, sizeof...(InTypes)>{};
+
     template<typename TupleType>
     static const uint tuple_size_v = tuple_size<TupleType>::value;
 

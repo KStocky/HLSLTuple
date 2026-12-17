@@ -9,32 +9,37 @@
 
 #define TUP_TEMP_NAME(InId) TTL_JOIN(TUP_TEMP_, InId)
 
-#define TUP_BIND_ELEM_1(InId, InStartIndex, InName) \
-    const auto InName = v6::get<InStartIndex>(TUP_TEMP_NAME(InId));
+#define TUP_BIND_ELEM_1(InModifier, InId, InStartIndex, InName) \
+    InModifier auto InName = v6::get<InStartIndex>(TUP_TEMP_NAME(InId));
 
-#define TUP_BIND_ELEM_2(InId, InStartIndex, InName, ...) \
-    TUP_BIND_ELEM_1(InId, InStartIndex, InName) \
-    TUP_BIND_ELEM_1(InId, InStartIndex + 1, __VA_ARGS__)
+#define TUP_BIND_ELEM_2(InModifier, InId, InStartIndex, InName, ...) \
+    TUP_BIND_ELEM_1(InModifier, InId, InStartIndex, InName) \
+    TUP_BIND_ELEM_1(InModifier, InId, InStartIndex + 1, __VA_ARGS__)
 
-#define TUP_BIND_ELEM_3(InId, InStartIndex, InName, ...) \
-    TUP_BIND_ELEM_1(InId, InStartIndex, InName) \
-    TUP_BIND_ELEM_2(InId, InStartIndex + 1, __VA_ARGS__)
+#define TUP_BIND_ELEM_3(InModifier, InId, InStartIndex, InName, ...) \
+    TUP_BIND_ELEM_1(InModifier, InId, InStartIndex, InName) \
+    TUP_BIND_ELEM_2(InModifier, InId, InStartIndex + 1, __VA_ARGS__)
 
-#define TUP_BIND_ELEM_4(InId, InStartIndex, InName, ...) \
-    TUP_BIND_ELEM_1(InId, InStartIndex, InName) \
-    TUP_BIND_ELEM_3(InId, InStartIndex + 1, __VA_ARGS__)
+#define TUP_BIND_ELEM_4(InModifier, InId, InStartIndex, InName, ...) \
+    TUP_BIND_ELEM_1(InModifier, InId, InStartIndex, InName) \
+    TUP_BIND_ELEM_3(InModifier, InId, InStartIndex + 1, __VA_ARGS__)
 
-#define TUP_BIND_ELEM_5(InId, InStartIndex, InName, ...) \
-    TUP_BIND_ELEM_1(InId, InStartIndex, InName) \
-    TUP_BIND_ELEM_4(InId, InStartIndex + 1, __VA_ARGS__)
+#define TUP_BIND_ELEM_5(InModifier, InId, InStartIndex, InName, ...) \
+    TUP_BIND_ELEM_1(InModifier, InId, InStartIndex, InName) \
+    TUP_BIND_ELEM_4(InModifier, InId, InStartIndex + 1, __VA_ARGS__)
 
-#define TUP_BIND_IMPL(InTuple, InId, InNumArgs, ...) \
+#define TUP_BIND_IMPL(InModifier, InTuple, InId, InNumArgs, ...) \
+    static_assert(InNumArgs <= 5, "TUP_BIND supports up to 5 elements."); \
+    static_assert(v6::tuple_size_v<__decltype(InTuple)> == InNumArgs, "TUP_BIND: All arguments must be bound."); \
     const auto TUP_TEMP_NAME(InId) = InTuple; \
-    TTL_JOIN_MACRO(TUP_BIND_ELEM_, InNumArgs, InId, 0, __VA_ARGS__)
+    TTL_JOIN_MACRO(TUP_BIND_ELEM_, InNumArgs, InModifier, InId, 0, __VA_ARGS__)
 
+
+#define TUP_BIND_MUT(InTuple, ...) \
+    TUP_BIND_IMPL(,InTuple, __COUNTER__, TTL_NUM_ARGS(__VA_ARGS__), ##__VA_ARGS__)
 
 #define TUP_BIND(InTuple, ...) \
-    TUP_BIND_IMPL(InTuple, __LINE__, TTL_NUM_ARGS(__VA_ARGS__), ##__VA_ARGS__)
+    TUP_BIND_IMPL(const ,InTuple, __COUNTER__, TTL_NUM_ARGS(__VA_ARGS__), ##__VA_ARGS__)
 
 template<typename... InTypes>
 static auto make(InTypes... InArgs)
@@ -56,11 +61,17 @@ void TupleTest()
             ASSERT(AreEqual, b, 2);
             ASSERT(AreEqual, c, 3);
 
+            static_assert(ttl::is_same_v<__decltype(a), const int>);
+            static_assert(ttl::is_same_v<__decltype(b), const int>);
+            static_assert(ttl::is_same_v<__decltype(c), const int>);
 
             const auto t2 = make(4, 5.0);
-            TUP_BIND(t2, x, y);
+            TUP_BIND_MUT(t2, x, y);
             ASSERT(AreEqual, x, 4);
             ASSERT(AreEqual, y, 5.0);
+
+            static_assert(ttl::is_same_v<__decltype(x), int>);
+            static_assert(ttl::is_same_v<__decltype(y), float>);
 
             const auto t3 = make(6);
             TUP_BIND(t3, z);
