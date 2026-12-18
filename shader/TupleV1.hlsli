@@ -61,6 +61,13 @@ namespace v1
         InOutTuple.tuple_type::val = InValue;
     }
 
+    template<typename... InTypes>
+    auto make_tuple(InTypes... InArgs)
+    {
+        const tuple<InTypes...> ret = {InArgs...};    
+        return ret;
+    }
+
     static_assert(ttl::is_same_v<tuple_element<0, tuple<int, float, bool>>::type, int>);
     static_assert(ttl::is_same_v<tuple_element<1, tuple<int, float, bool>>::type, float>);
     static_assert(ttl::is_same_v<tuple_element<2, tuple<int, float, bool>>::type, bool>);

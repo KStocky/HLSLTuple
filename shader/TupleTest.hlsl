@@ -41,13 +41,6 @@
 #define TUP_BIND(InTuple, ...) \
     TUP_BIND_IMPL(const ,InTuple, __COUNTER__, TTL_NUM_ARGS(__VA_ARGS__), ##__VA_ARGS__)
 
-template<typename... InTypes>
-static auto make(InTypes... InArgs)
-{
-    const v6::tuple<InTypes...> ret = {InArgs...};    
-    return ret;
-}
-
 [numthreads(1, 1, 1)]
 void TupleTest()
 {
@@ -55,7 +48,7 @@ void TupleTest()
     {
         SECTION("TUP_BIND tests")
         {
-            const auto t = make(1, 2, 3);
+            const auto t = v6::make_tuple(1, 2, 3);
             TUP_BIND(t, a, b, c);
             ASSERT(AreEqual, a, 1);
             ASSERT(AreEqual, b, 2);
@@ -65,7 +58,7 @@ void TupleTest()
             static_assert(ttl::is_same_v<__decltype(b), const int>);
             static_assert(ttl::is_same_v<__decltype(c), const int>);
 
-            const auto t2 = make(4, 5.0);
+            const auto t2 = v6::make_tuple(4, 5.0);
             TUP_BIND_MUT(t2, x, y);
             ASSERT(AreEqual, x, 4);
             ASSERT(AreEqual, y, 5.0);
@@ -73,11 +66,11 @@ void TupleTest()
             static_assert(ttl::is_same_v<__decltype(x), int>);
             static_assert(ttl::is_same_v<__decltype(y), float>);
 
-            const auto t3 = make(6);
+            const auto t3 = v6::make_tuple(6);
             TUP_BIND(t3, z);
             ASSERT(AreEqual, z, 6);
 
-            TUP_BIND(make(7, 8.0, 9, 10.0), p, q, r, s);
+            TUP_BIND(v6::make_tuple(7, 8.0, 9, 10.0), p, q, r, s);
             ASSERT(AreEqual, p, 7);
             ASSERT(AreEqual, q, 8.0);
             ASSERT(AreEqual, r, 9);
@@ -86,7 +79,7 @@ void TupleTest()
 
         SECTION("v1::tuple tests")
         {
-            v1::tuple<int, int, int> t = {1, 2, 3};
+            auto t = v1::make_tuple(1, 2, 3);
 
             ASSERT(AreEqual, v1::get<0>(t), 3);
             ASSERT(AreEqual, v1::get<1>(t), 2);
@@ -103,7 +96,7 @@ void TupleTest()
 
         SECTION("v2::tuple tests")
         {
-            v2::tuple<int, int, int> t = {1, 2, 3};
+            auto t = v2::make_tuple(1, 2, 3);
 
             ASSERT(AreEqual, v2::get<0>(t), 1);
             ASSERT(AreEqual, v2::get<1>(t), 2);
@@ -120,7 +113,7 @@ void TupleTest()
 
         SECTION("v3::tuple tests")
         {
-            v3::tuple<int, int, int> t = {1, 2, 3};
+            auto t = v3::make_tuple(1, 2, 3);
 
             ASSERT(AreEqual, v3::get<0>(t), 1);
             ASSERT(AreEqual, v3::get<1>(t), 2);
@@ -137,7 +130,7 @@ void TupleTest()
 
         SECTION("v4::tuple tests")
         {
-            v4::tuple<int, int, int> t = {1, 2, 3};
+            auto t = v4::make_tuple(1, 2, 3);
 
             ASSERT(AreEqual, v4::get<0>(t), 1);
             ASSERT(AreEqual, v4::get<1>(t), 2);
@@ -154,7 +147,7 @@ void TupleTest()
 
         SECTION("v5::tuple tests")
         {
-            v5::tuple<int, int, int> t = {1, 2, 3};
+            auto t = v5::make_tuple(1, 2, 3);
 
             ASSERT(AreEqual, v5::get<0>(t), 1);
             ASSERT(AreEqual, v5::get<1>(t), 2);
@@ -171,7 +164,7 @@ void TupleTest()
 
         SECTION("v6::tuple tests")
         {
-            v6::tuple<int, int, int> t = {1, 2, 3};
+            auto t = v6::make_tuple(1, 2, 3);
 
             ASSERT(AreEqual, v6::get<0>(t), 1);
             ASSERT(AreEqual, v6::get<1>(t), 2);

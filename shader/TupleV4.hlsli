@@ -73,6 +73,13 @@ namespace v4
         InOutTuple.template set_impl((ttl::integral_constant<uint, Index>)0, InValue);
     }
 
+    template<typename... InTypes>
+    auto make_tuple(InTypes... InArgs)
+    {
+        const tuple<InTypes...> ret = {InArgs...};    
+        return ret;
+    }
+
     template<uint Index, typename InTupleType>
     struct tuple_element;
 

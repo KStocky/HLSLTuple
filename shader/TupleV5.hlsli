@@ -58,6 +58,13 @@ namespace v5
         InOutTuple.tuple_type::val = InValue;
     }
 
+    template<typename... InTypes>
+    auto make_tuple(InTypes... InArgs)
+    {
+        const tuple<InTypes...> ret = {InArgs...};    
+        return ret;
+    }
+
     template<uint Index, typename InTupleType>
     struct tuple_element;
 
