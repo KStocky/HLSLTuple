@@ -67,7 +67,12 @@ namespace v2
     };
 
     template<typename... InTypes>
-    struct tuple : tuple_impl<sizeof...(InTypes) - 1, type_list<InTypes...>>
+    struct tuple
+    {
+    };
+
+    template<typename T, typename... InTypes>
+    struct tuple<T, InTypes...> : tuple_impl<sizeof...(InTypes), type_list<T, InTypes...>>
     {
     };
 

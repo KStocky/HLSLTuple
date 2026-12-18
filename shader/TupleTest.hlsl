@@ -46,6 +46,7 @@ void TupleTest()
 {
     SCENARIO("tuple tests")
     {
+
         SECTION("TUP_BIND tests")
         {
             const auto t = v6::make_tuple(1, 2, 3);
@@ -79,6 +80,7 @@ void TupleTest()
 
         SECTION("v1::tuple tests")
         {
+            v1::tuple<> v1_empty;
             auto t = v1::make_tuple(1, 2, 3);
 
             ASSERT(AreEqual, v1::get<0>(t), 3);
@@ -96,6 +98,8 @@ void TupleTest()
 
         SECTION("v2::tuple tests")
         {
+            v2::tuple<> v2_empty;  
+            
             auto t = v2::make_tuple(1, 2, 3);
 
             ASSERT(AreEqual, v2::get<0>(t), 1);
@@ -113,6 +117,8 @@ void TupleTest()
 
         SECTION("v3::tuple tests")
         {
+            v3::tuple<> v3_empty;
+            
             auto t = v3::make_tuple(1, 2, 3);
 
             ASSERT(AreEqual, v3::get<0>(t), 1);
@@ -130,6 +136,8 @@ void TupleTest()
 
         SECTION("v4::tuple tests")
         {
+            v4::tuple<> v4_empty;
+            
             auto t = v4::make_tuple(1, 2, 3);
 
             ASSERT(AreEqual, v4::get<0>(t), 1);
@@ -147,6 +155,7 @@ void TupleTest()
 
         SECTION("v5::tuple tests")
         {
+            v5::tuple<> v5_empty;
             auto t = v5::make_tuple(1, 2, 3);
 
             ASSERT(AreEqual, v5::get<0>(t), 1);
@@ -164,6 +173,8 @@ void TupleTest()
 
         SECTION("v6::tuple tests")
         {
+            v6::tuple<> v6_empty;
+
             auto t = v6::make_tuple(1, 2, 3);
 
             ASSERT(AreEqual, v6::get<0>(t), 1);
