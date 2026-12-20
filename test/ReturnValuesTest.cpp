@@ -2,7 +2,6 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include <array>
 #include <cstddef>
 #include <filesystem>
 #include <string>
@@ -21,11 +20,15 @@ TEST_CASE("Compare optimized DXIL for two-value return styles", "[dxil]")
         REQUIRE(SUCCEEDED(DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(result.GetAddressOf()))));
         return result;
     }();
-    const auto compile = [&](const int style)
+    const auto compile = [&](const int style, const int tupleVersion = 3)
     {
+        CAPTURE(style, tupleVersion);
         const stf::ShaderCompilationJobDesc job{
             .Source = std::filesystem::path("/Tests/ReturnValues.hlsl"),
-            .Defines = {{.Name = "RETURN_STYLE", .Definition = std::to_string(style)}},
+            .Defines = {
+                {.Name = "RETURN_STYLE", .Definition = std::to_string(style)},
+                {.Name = "TUPLE_VERSION", .Definition = std::to_string(tupleVersion)}
+            },
             .AdditionalFlags = {L"-enable-16bit-types", L"-Wno-c++14-extensions"},
             .EntryPoint = "ReturnValues",
             .ShaderModel = D3D_SHADER_MODEL_6_8,
@@ -34,6 +37,10 @@ TEST_CASE("Compare optimized DXIL for two-value return styles", "[dxil]")
             .Flags = stf::EShaderCompileFlags::O3
         };
         const auto result = compiler.CompileShader(job);
+        if (!result)
+        {
+            FAIL(result.error());
+        }
         REQUIRE(static_cast<bool>(result));
         auto* const shader = result->GetCompiledShader();
         REQUIRE(shader != nullptr);
@@ -50,6 +57,25 @@ TEST_CASE("Compare optimized DXIL for two-value return styles", "[dxil]")
         const auto* const begin = static_cast<const std::byte*>(data);
         return std::vector<std::byte>(begin, begin + size);
     };
-    const std::array results{compile(0), compile(1), compile(2)};
-    REQUIRE((results[0] == results[2]));
+    const auto baseline = compile(0);
+    SECTION("Return style 1: return value and out parameter")
+    {
+        // Style 1 computes the product before the sum, unlike style 0.
+        REQUIRE(baseline != compile(1));
+    }
+    for (int version = 1; version <= 7; ++version)
+    {
+        DYNAMIC_SECTION("Return style 2: tuple v" << version)
+        {
+            const auto dxil = compile(2, version);
+            // v1's reversed initializer also computes the product before the sum.
+            const bool expectIdentical = version != 1;
+            CAPTURE(version, expectIdentical);
+            REQUIRE((baseline == dxil) == expectIdentical);
+            if (version == 1)
+            {
+                REQUIRE(dxil == compile(1));
+            }
+        }
+    }
 }

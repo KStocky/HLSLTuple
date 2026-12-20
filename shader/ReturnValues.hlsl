@@ -11,11 +11,45 @@ uint MakePair(uint2 input, out uint second)
     return input.x + input.y;
 }
 #elif RETURN_STYLE == 2
-#include "/Tests/TupleV3.hlsli"
+#ifndef TUPLE_VERSION
+#define TUPLE_VERSION 3
+#endif
 
-v3::tuple<uint, uint> MakePair(uint2 input)
+#if TUPLE_VERSION == 1
+#include "/Tests/TupleV1.hlsli"
+#define RETURN_TUPLE_NAMESPACE v1
+#elif TUPLE_VERSION == 2
+#include "/Tests/TupleV2.hlsli"
+#define RETURN_TUPLE_NAMESPACE v2
+#elif TUPLE_VERSION == 3
+#include "/Tests/TupleV3.hlsli"
+#define RETURN_TUPLE_NAMESPACE v3
+#elif TUPLE_VERSION == 4
+#include "/Tests/TupleV4.hlsli"
+#define RETURN_TUPLE_NAMESPACE v4
+#elif TUPLE_VERSION == 5
+#include "/Tests/TupleV5.hlsli"
+#define RETURN_TUPLE_NAMESPACE v5
+#elif TUPLE_VERSION == 6
+#include "/Tests/TupleV6.hlsli"
+#define RETURN_TUPLE_NAMESPACE v6
+#elif TUPLE_VERSION == 7
+#include "/Tests/TupleV7.hlsli"
+#define RETURN_TUPLE_NAMESPACE v7
+#else
+#error Unknown tuple implementation
+#endif
+
+using ReturnTuple = RETURN_TUPLE_NAMESPACE::tuple<uint, uint>;
+
+ReturnTuple MakePair(uint2 input)
 {
-    const v3::tuple<uint, uint> result = {input.x + input.y, input.x * input.y};
+#if TUPLE_VERSION == 1
+    // v1 aggregate initialization follows its base-first, reversed element order.
+    const ReturnTuple result = {input.x * input.y, input.x + input.y};
+#else
+    const ReturnTuple result = {input.x + input.y, input.x * input.y};
+#endif
     return result;
 }
 #else
@@ -38,9 +72,9 @@ void ReturnValues(uint3 id : SV_DispatchThreadID)
     uint second;
     const uint first = MakePair(input, second);
 #else
-    const v3::tuple<uint, uint> pair = MakePair(input);
-    const uint first = v3::get<0>(pair);
-    const uint second = v3::get<1>(pair);
+    const ReturnTuple pair = MakePair(input);
+    const uint first = RETURN_TUPLE_NAMESPACE::get<0>(pair);
+    const uint second = RETURN_TUPLE_NAMESPACE::get<1>(pair);
 #endif
 
     Output[id.x] = uint2(first, second);
