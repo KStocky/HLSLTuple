@@ -6,6 +6,7 @@
 #include "/Tests/TupleV4.hlsli"
 #include "/Tests/TupleV5.hlsli"
 #include "/Tests/TupleV6.hlsli"
+#include "/Tests/TupleV7.hlsli"
 
 #define TUP_TEMP_NAME(InId) TTL_JOIN(TUP_TEMP_, InId)
 
@@ -188,6 +189,42 @@ void TupleTest()
             ASSERT(AreEqual, v6::get<0>(t), 10);
             ASSERT(AreEqual, v6::get<1>(t), 20);
             ASSERT(AreEqual, v6::get<2>(t), 30);
+        }
+
+        SECTION("v7::tuple tests")
+        {
+            v7::tuple<> v7_empty;
+
+            auto t = v7::make_tuple(1, 2, 3);
+
+            ASSERT(AreEqual, v7::get<0>(t), 1);
+            ASSERT(AreEqual, v7::get<1>(t), 2);
+            ASSERT(AreEqual, v7::get<2>(t), 3);
+
+            v7::set<0>(t, 10);
+            v7::set<1>(t, 20);
+            v7::set<2>(t, 30);
+
+            ASSERT(AreEqual, v7::get<0>(t), 10);
+            ASSERT(AreEqual, v7::get<1>(t), 20);
+            ASSERT(AreEqual, v7::get<2>(t), 30);
+
+            v7::tuple<int, float, bool, int> mixed = {4, 5.5f, true, 6};
+            ASSERT(AreEqual, v7::get<0>(mixed), 4);
+            ASSERT(AreEqual, v7::get<1>(mixed), 5.5f);
+            ASSERT(AreEqual, v7::get<2>(mixed), true);
+            ASSERT(AreEqual, v7::get<3>(mixed), 6);
+
+            v7::set<0>(mixed, 40);
+            v7::set<1>(mixed, 50.5f);
+            v7::set<2>(mixed, false);
+            v7::set<3>(mixed, 60);
+
+            const auto updated = mixed;
+            ASSERT(AreEqual, v7::get<0>(updated), 40);
+            ASSERT(AreEqual, v7::get<1>(updated), 50.5f);
+            ASSERT(AreEqual, v7::get<2>(updated), false);
+            ASSERT(AreEqual, v7::get<3>(updated), 60);
         }
     }
 }

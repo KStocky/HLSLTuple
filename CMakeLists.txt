@@ -38,6 +38,7 @@ set(TUPLE_IMPLEMENTATION_HEADERS
     shader/TupleV4.hlsli
     shader/TupleV5.hlsli
     shader/TupleV6.hlsli
+    shader/TupleV7.hlsli
 )
 
 add_executable(HLSLTupleTests
