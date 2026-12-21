@@ -7,21 +7,6 @@ namespace v2
     template<typename... Ts>
     struct type_list{};
 
-    template<uint Index, typename InTypeListType>
-    struct type_list_elemment;
-
-    template<uint Index, typename T, typename... InOtherTypes>
-    struct type_list_elemment<Index, type_list<T, InOtherTypes...>> : type_list_elemment<Index - 1, type_list<InOtherTypes...>>
-    {
-    };
-
-    template<typename T, typename... InOtherTypes>
-    struct type_list_elemment<0, type_list<T, InOtherTypes...>>
-    {
-        using type = T;
-        using type_list_type = type_list<T, InOtherTypes...>;
-    };
-
     template<uint Index, typename TypeListType, typename... RemainingTypes>
     struct indexed_type_list_elem;
 
