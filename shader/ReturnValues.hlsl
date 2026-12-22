@@ -36,6 +36,9 @@ uint MakePair(uint2 input, out uint second)
 #elif TUPLE_VERSION == 7
 #include "/Tests/TupleV7.hlsli"
 #define RETURN_TUPLE_NAMESPACE v7
+#elif TUPLE_VERSION == 8
+#include "/Tests/TupleV8.hlsli"
+#define RETURN_TUPLE_NAMESPACE v8
 #else
 #error Unknown tuple implementation
 #endif

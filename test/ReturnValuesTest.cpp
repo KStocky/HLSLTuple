@@ -63,7 +63,7 @@ TEST_CASE("Compare optimized DXIL for two-value return styles", "[dxil]")
         // Style 1 computes the product before the sum, unlike style 0.
         REQUIRE(baseline != compile(1));
     }
-    for (int version = 1; version <= 7; ++version)
+    for (int version = 1; version <= 8; ++version)
     {
         DYNAMIC_SECTION("Return style 2: tuple v" << version)
         {
