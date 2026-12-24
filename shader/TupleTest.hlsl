@@ -8,6 +8,7 @@
 #include "/Tests/TupleV6.hlsli"
 #include "/Tests/TupleV7.hlsli"
 #include "/Tests/TupleV8.hlsli"
+#include "/Tests/TupleV9.hlsli"
 
 #define TUP_TEMP_NAME(InId) TTL_JOIN(TUP_TEMP_, InId)
 
@@ -245,6 +246,25 @@ void TupleTest()
             ASSERT(AreEqual, v8::get<0>(t), 10);
             ASSERT(AreEqual, v8::get<1>(t), 20);
             ASSERT(AreEqual, v8::get<2>(t), 30);
+        }
+
+        SECTION("v9::tuple tests")
+        {
+            v9::tuple<> v9_empty;
+
+            auto t = v9::make_tuple(1, 2, 3);
+
+            ASSERT(AreEqual, v9::get<0>(t), 1);
+            ASSERT(AreEqual, v9::get<1>(t), 2);
+            ASSERT(AreEqual, v9::get<2>(t), 3);
+
+            v9::set<0>(t, 10);
+            v9::set<1>(t, 20);
+            v9::set<2>(t, 30);
+
+            ASSERT(AreEqual, v9::get<0>(t), 10);
+            ASSERT(AreEqual, v9::get<1>(t), 20);
+            ASSERT(AreEqual, v9::get<2>(t), 30);
         }
     }
 }

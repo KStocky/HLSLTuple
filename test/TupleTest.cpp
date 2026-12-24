@@ -21,7 +21,8 @@ TEST_CASE("TupleTest")
         {
             .CompilationEnv
             {
-                .Source = std::filesystem::path("/Tests/TupleTest.hlsl")
+                .Source = std::filesystem::path("/Tests/TupleTest.hlsl"),
+                .CompilationFlags{ L"-Wno-hlsl-fold-expressions" }
             },
             .TestName = "TupleTest",
             .ThreadGroupCount{ 1, 1, 1 }
