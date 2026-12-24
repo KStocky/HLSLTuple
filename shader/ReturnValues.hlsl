@@ -70,7 +70,7 @@ void ReturnValues(uint3 id : SV_DispatchThreadID)
     uint second;
     const uint first = MakePair(input, second);
 #else
-    const ReturnTuple pair = MakePair(input);
+    const auto pair = MakePair(input);
     const uint first = RETURN_TUPLE_NAMESPACE::get<0>(pair);
     const uint second = RETURN_TUPLE_NAMESPACE::get<1>(pair);
 #endif
