@@ -64,13 +64,13 @@ namespace v4
     template<uint Index, typename... InTypes>
     auto get(const tuple<InTypes...> InTuple)
     {
-        return InTuple.template get_impl((ttl::integral_constant<uint, Index>)0);
+        return InTuple.get_impl((ttl::integral_constant<uint, Index>)0);
     }
 
     template<uint Index, typename T, typename... InTypes>
     void set(inout tuple<InTypes...> InOutTuple, const T InValue)
     {
-        InOutTuple.template set_impl((ttl::integral_constant<uint, Index>)0, InValue);
+        InOutTuple.set_impl((ttl::integral_constant<uint, Index>)0, InValue);
     }
 
     template<typename... InTypes>
