@@ -29,7 +29,7 @@ TEST_CASE("Compare optimized DXIL for two-value return styles", "[dxil]")
                 {.Name = "RETURN_STYLE", .Definition = std::to_string(style)},
                 {.Name = "TUPLE_VERSION", .Definition = std::to_string(tupleVersion)}
             },
-            .AdditionalFlags = {L"-enable-16bit-types", L"-Wno-c++14-extensions"},
+            .AdditionalFlags = {L"-enable-16bit-types", L"-Wno-c++14-extensions", L"-Wno-hlsl-fold-expressions" },
             .EntryPoint = "ReturnValues",
             .ShaderModel = D3D_SHADER_MODEL_6_8,
             .ShaderType = stf::EShaderType::Compute,
@@ -60,22 +60,17 @@ TEST_CASE("Compare optimized DXIL for two-value return styles", "[dxil]")
     const auto baseline = compile(0);
     SECTION("Return style 1: return value and out parameter")
     {
-        // Style 1 computes the product before the sum, unlike style 0.
-        REQUIRE(baseline != compile(1));
+        REQUIRE(baseline == compile(1));
     }
-    for (int version = 1; version <= 8; ++version)
+    for (int version = 1; version <= 9; ++version)
     {
         DYNAMIC_SECTION("Return style 2: tuple v" << version)
         {
             const auto dxil = compile(2, version);
-            // v1's reversed initializer also computes the product before the sum.
+            // v1's make_tuple reverses the elements through base-first initialization.
             const bool expectIdentical = version != 1;
             CAPTURE(version, expectIdentical);
             REQUIRE((baseline == dxil) == expectIdentical);
-            if (version == 1)
-            {
-                REQUIRE(dxil == compile(1));
-            }
         }
     }
 }

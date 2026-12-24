@@ -1,14 +1,14 @@
 #if RETURN_STYLE == 0
 void MakePair(uint2 input, out uint first, out uint second)
 {
-    first = input.x + input.y;
-    second = input.x * input.y;
+    first = input.x;
+    second = input.y;
 }
 #elif RETURN_STYLE == 1
 uint MakePair(uint2 input, out uint second)
 {
-    second = input.x * input.y;
-    return input.x + input.y;
+    second = input.y;
+    return input.x;
 }
 #elif RETURN_STYLE == 2
 #ifndef TUPLE_VERSION
@@ -39,21 +39,16 @@ uint MakePair(uint2 input, out uint second)
 #elif TUPLE_VERSION == 8
 #include "/Tests/TupleV8.hlsli"
 #define RETURN_TUPLE_NAMESPACE v8
+#elif TUPLE_VERSION == 9
+#include "/Tests/TupleV9.hlsli"
+#define RETURN_TUPLE_NAMESPACE v9
 #else
 #error Unknown tuple implementation
 #endif
 
-using ReturnTuple = RETURN_TUPLE_NAMESPACE::tuple<uint, uint>;
-
-ReturnTuple MakePair(uint2 input)
+auto MakePair(uint2 input)
 {
-#if TUPLE_VERSION == 1
-    // v1 aggregate initialization follows its base-first, reversed element order.
-    const ReturnTuple result = {input.x * input.y, input.x + input.y};
-#else
-    const ReturnTuple result = {input.x + input.y, input.x * input.y};
-#endif
-    return result;
+    return RETURN_TUPLE_NAMESPACE::make_tuple(input.x, input.y);
 }
 #else
 #error Unknown return style
