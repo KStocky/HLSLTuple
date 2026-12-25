@@ -52,13 +52,11 @@ TEST_CASE("Tuple benchmark workloads preserve reuse patterns", "[benchmark]")
     REQUIRE_THROWS_AS(tb::MakeCases("prefix", 0, 4), std::invalid_argument);
 }
 
-TEST_CASE("Tuple benchmark sources isolate versions and preserve v1 initialization order", "[benchmark]")
+TEST_CASE("Tuple benchmark sources isolate versions and preserve v1 aggregate initialization", "[benchmark]")
 {
     const tb::Cases cases{{"float", "int"}};
-    const auto v1 = tb::MakeCaseSource(cases, "v1");
     const std::string first = "(float)((input + 1u) & 31u)";
     const std::string second = "(int)((input + 2u) & 31u)";
-    REQUIRE(v1.find("Tuple value = {" + second + ", " + first + "};") != std::string::npos);
     for (const std::string_view version : tb::Versions)
     {
         const auto source = tb::MakeShaderSource(cases, version);
@@ -77,9 +75,21 @@ TEST_CASE("Tuple benchmark sources isolate versions and preserve v1 initializati
         {
             REQUIRE(workload.find("result += benchmark_read(" + first + ");") != std::string::npos);
             REQUIRE(workload.find("::set<") == std::string::npos);
+            REQUIRE(workload.find("::make_tuple(") == std::string::npos);
         }
         else
         {
+            if (version == "v1")
+            {
+                REQUIRE(workload.find("Tuple value = {" + second + ", " + first + "};") != std::string::npos);
+                REQUIRE(workload.find("::make_tuple(") == std::string::npos);
+            }
+            else
+            {
+                REQUIRE(workload.find("Tuple value = " + std::string(version) + "::make_tuple("
+                    + first + ", " + second + ");") != std::string::npos);
+                REQUIRE(workload.find("Tuple value = {") == std::string::npos);
+            }
             REQUIRE(workload.find(std::string(version) + "::tuple_element<0, Tuple>::type") != std::string::npos);
             REQUIRE(workload.find("is_same_v<Element0, float>") != std::string::npos);
             REQUIRE(workload.find("__decltype(" + std::string(version) + "::get<1>(value)), int>") != std::string::npos);
@@ -94,10 +104,6 @@ TEST_CASE("Tuple benchmark sources isolate versions and preserve v1 initializati
                 REQUIRE(setterPosition != std::string::npos);
                 REQUIRE(readPosition != std::string::npos);
                 REQUIRE(setterPosition < readPosition);
-            }
-            if (version != "v1")
-            {
-                REQUIRE(workload.find("Tuple value = {" + first + ", " + second + "};") != std::string::npos);
             }
         }
     }

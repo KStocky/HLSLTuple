@@ -25,7 +25,7 @@ namespace
             const auto maxArity = static_cast<int>(state.range(1));
             const stf::ShaderCompilationJobDesc job{
                 .Source = tb::MakeShaderSource(tb::MakeCases(scenario, families, maxArity), version),
-                .AdditionalFlags = {L"-enable-16bit-types", L"-Wno-c++14-extensions"},
+                .AdditionalFlags = {L"-enable-16bit-types", L"-Wno-c++14-extensions", L"-Wno-hlsl-fold-expressions" },
                 .EntryPoint = "TupleBenchmark",
                 .ShaderModel = D3D_SHADER_MODEL_6_8,
                 .ShaderType = stf::EShaderType::Compute,
@@ -123,3 +123,9 @@ BENCHMARK_CAPTURE(CompileTuple, v8_suffix, "v8", "suffix")->Apply(Workloads);
 BENCHMARK_CAPTURE(CompileTuple, v8_unrelated, "v8", "unrelated")->Apply(Workloads);
 BENCHMARK_CAPTURE(CompileTuple, v8_repeated, "v8", "repeated")->Apply(Workloads);
 BENCHMARK_CAPTURE(CompileTuple, v8_mixed, "v8", "mixed")->Apply(Workloads);
+
+BENCHMARK_CAPTURE(CompileTuple, v9_prefix, "v9", "prefix")->Apply(Workloads);
+BENCHMARK_CAPTURE(CompileTuple, v9_suffix, "v9", "suffix")->Apply(Workloads);
+BENCHMARK_CAPTURE(CompileTuple, v9_unrelated, "v9", "unrelated")->Apply(Workloads);
+BENCHMARK_CAPTURE(CompileTuple, v9_repeated, "v9", "repeated")->Apply(Workloads);
+BENCHMARK_CAPTURE(CompileTuple, v9_mixed, "v9", "mixed")->Apply(Workloads);

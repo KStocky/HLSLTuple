@@ -103,21 +103,22 @@ namespace tuple_benchmark
             source += "{\n";
             if (version != "direct")
             {
-                const auto initializers = [&]
+                const auto initializer = [&]
                 {
-                    auto result = values;
                     if (version == "v1")
                     {
-                        std::ranges::reverse(result);
+                        auto initializers = values;
+                        std::ranges::reverse(initializers);
+                        return std::format("{{{}}}", Join(initializers));
                     }
-                    return result;
+                    return std::format("{}::make_tuple({})", version, Join(values));
                 }();
                 source += std::format(
                     R"(
                     using Tuple = {0}::tuple<{1}>;
-                    Tuple value = {{{2}}};
+                    Tuple value = {2};
                     )",
-                    version, Join(types), Join(initializers));
+                    version, Join(types), initializer);
             }
             for (std::size_t index = 0; index < types.size(); ++index)
             {
