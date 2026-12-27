@@ -1,12 +1,17 @@
+StructuredBuffer<uint2> Input : register(t0);
+RWStructuredBuffer<uint2> Output : register(u0);
+
 #if RETURN_STYLE == 0
-void MakePair(uint2 input, out uint first, out uint second)
+void MakePair(uint index, out uint first, out uint second)
 {
+    const uint2 input = Input[index];
     first = input.x;
     second = input.y;
 }
 #elif RETURN_STYLE == 1
-uint MakePair(uint2 input, out uint second)
+uint MakePair(uint index, out uint second)
 {
+    const uint2 input = Input[index];
     second = input.y;
     return input.x;
 }
@@ -46,31 +51,27 @@ uint MakePair(uint2 input, out uint second)
 #error Unknown tuple implementation
 #endif
 
-auto MakePair(uint2 input)
+auto MakePair(uint index)
 {
+    const uint2 input = Input[index];
     return RETURN_TUPLE_NAMESPACE::make_tuple(input.x, input.y);
 }
 #else
 #error Unknown return style
 #endif
 
-StructuredBuffer<uint2> Input : register(t0);
-RWStructuredBuffer<uint2> Output : register(u0);
-
 [numthreads(1, 1, 1)]
 void ReturnValues(uint3 id : SV_DispatchThreadID)
 {
-    const uint2 input = Input[id.x];
-
 #if RETURN_STYLE == 0
     uint first;
     uint second;
-    MakePair(input, first, second);
+    MakePair(id.x, first, second);
 #elif RETURN_STYLE == 1
     uint second;
-    const uint first = MakePair(input, second);
+    const uint first = MakePair(id.x, second);
 #else
-    const auto pair = MakePair(input);
+    const auto pair = MakePair(id.x);
     const uint first = RETURN_TUPLE_NAMESPACE::get<0>(pair);
     const uint second = RETURN_TUPLE_NAMESPACE::get<1>(pair);
 #endif
