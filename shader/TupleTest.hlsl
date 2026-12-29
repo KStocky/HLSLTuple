@@ -83,6 +83,21 @@ void TupleTest()
 
         SECTION("v1::tuple tests")
         {
+            static_assert(ttl::is_same_v<v1::tuple_element<0, v1::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v1::tuple_element<1, v1::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v1::tuple_element<2, v1::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<v1::tuple_element<0, const v1::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v1::tuple_element<1, const v1::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v1::tuple_element<2, const v1::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<__decltype(v1::get<0>(ttl::declval<v1::tuple<int, float, bool>>())), int>);
+            static_assert(ttl::is_same_v<__decltype(v1::get<1>(ttl::declval<v1::tuple<int, float, bool>>())), float>);
+            static_assert(ttl::is_same_v<__decltype(v1::get<2>(ttl::declval<v1::tuple<int, float, bool>>())), bool>);
+
+            static_assert(v1::tuple_size_v<v1::tuple<int, float, bool>> == 3);
+            static_assert(v1::tuple_size_v<v1::tuple<int>> == 1);
+
             v1::tuple<> v1_empty;
             auto t = v1::make_tuple(1, 2, 3);
 
@@ -101,6 +116,21 @@ void TupleTest()
 
         SECTION("v2::tuple tests")
         {
+            static_assert(ttl::is_same_v<v2::tuple_element<0, v2::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v2::tuple_element<1, v2::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v2::tuple_element<2, v2::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<v2::tuple_element<0, const v2::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v2::tuple_element<1, const v2::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v2::tuple_element<2, const v2::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<__decltype(v2::get<0>(ttl::declval<v2::tuple<int, float, bool>>())), int>);
+            static_assert(ttl::is_same_v<__decltype(v2::get<1>(ttl::declval<v2::tuple<int, float, bool>>())), float>);
+            static_assert(ttl::is_same_v<__decltype(v2::get<2>(ttl::declval<v2::tuple<int, float, bool>>())), bool>);
+
+            static_assert(v2::tuple_size_v<v2::tuple<int, float, bool>> == 3);
+            static_assert(v2::tuple_size_v<v2::tuple<int>> == 1);
+
             v2::tuple<> v2_empty;  
             
             auto t = v2::make_tuple(1, 2, 3);
@@ -120,6 +150,21 @@ void TupleTest()
 
         SECTION("v3::tuple tests")
         {
+            static_assert(ttl::is_same_v<v3::tuple_element<0, v3::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v3::tuple_element<1, v3::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v3::tuple_element<2, v3::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<v3::tuple_element<0, const v3::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v3::tuple_element<1, const v3::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v3::tuple_element<2, const v3::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<__decltype(v3::get<0>(ttl::declval<v3::tuple<int, float, bool>>())), int>);
+            static_assert(ttl::is_same_v<__decltype(v3::get<1>(ttl::declval<v3::tuple<int, float, bool>>())), float>);
+            static_assert(ttl::is_same_v<__decltype(v3::get<2>(ttl::declval<v3::tuple<int, float, bool>>())), bool>);
+
+            static_assert(v3::tuple_size_v<v3::tuple<int, float, bool>> == 3);
+            static_assert(v3::tuple_size_v<v3::tuple<int>> == 1);
+
             v3::tuple<> v3_empty;
             
             auto t = v3::make_tuple(1, 2, 3);
@@ -139,6 +184,21 @@ void TupleTest()
 
         SECTION("v4::tuple tests")
         {
+            static_assert(ttl::is_same_v<v4::tuple_element<0, v4::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v4::tuple_element<1, v4::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v4::tuple_element<2, v4::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<v4::tuple_element<0, const v4::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v4::tuple_element<1, const v4::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v4::tuple_element<2, const v4::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<__decltype(v4::get<0>(ttl::declval<v4::tuple<int, float, bool>>())), int>);
+            static_assert(ttl::is_same_v<__decltype(v4::get<1>(ttl::declval<v4::tuple<int, float, bool>>())), float>);
+            static_assert(ttl::is_same_v<__decltype(v4::get<2>(ttl::declval<v4::tuple<int, float, bool>>())), bool>);
+
+            static_assert(v4::tuple_size_v<v4::tuple<int, float, bool>> == 3);
+            static_assert(v4::tuple_size_v<v4::tuple<int>> == 1);
+
             v4::tuple<> v4_empty;
             
             auto t = v4::make_tuple(1, 2, 3);
@@ -158,6 +218,21 @@ void TupleTest()
 
         SECTION("v5::tuple tests")
         {
+            static_assert(ttl::is_same_v<v5::tuple_element<0, v5::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v5::tuple_element<1, v5::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v5::tuple_element<2, v5::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<v5::tuple_element<0, const v5::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v5::tuple_element<1, const v5::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v5::tuple_element<2, const v5::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<__decltype(v5::get<0>(ttl::declval<v5::tuple<int, float, bool>>())), int>);
+            static_assert(ttl::is_same_v<__decltype(v5::get<1>(ttl::declval<v5::tuple<int, float, bool>>())), float>);
+            static_assert(ttl::is_same_v<__decltype(v5::get<2>(ttl::declval<v5::tuple<int, float, bool>>())), bool>);
+
+            static_assert(v5::tuple_size_v<v5::tuple<int, float, bool>> == 3);
+            static_assert(v5::tuple_size_v<v5::tuple<int>> == 1);
+
             v5::tuple<> v5_empty;
             auto t = v5::make_tuple(1, 2, 3);
 
@@ -176,6 +251,21 @@ void TupleTest()
 
         SECTION("v6::tuple tests")
         {
+            static_assert(ttl::is_same_v<v6::tuple_element<0, v6::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v6::tuple_element<1, v6::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v6::tuple_element<2, v6::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<v6::tuple_element<0, const v6::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v6::tuple_element<1, const v6::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v6::tuple_element<2, const v6::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<__decltype(v6::get<0>(ttl::declval<v6::tuple<int, float, bool>>())), int>);
+            static_assert(ttl::is_same_v<__decltype(v6::get<1>(ttl::declval<v6::tuple<int, float, bool>>())), float>);
+            static_assert(ttl::is_same_v<__decltype(v6::get<2>(ttl::declval<v6::tuple<int, float, bool>>())), bool>);
+
+            static_assert(v6::tuple_size_v<v6::tuple<int, float, bool>> == 3);
+            static_assert(v6::tuple_size_v<v6::tuple<int>> == 1);
+
             v6::tuple<> v6_empty;
 
             auto t = v6::make_tuple(1, 2, 3);
@@ -195,6 +285,21 @@ void TupleTest()
 
         SECTION("v7::tuple tests")
         {
+            static_assert(ttl::is_same_v<v7::tuple_element<0, v7::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v7::tuple_element<1, v7::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v7::tuple_element<2, v7::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<v7::tuple_element<0, const v7::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v7::tuple_element<1, const v7::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v7::tuple_element<2, const v7::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<__decltype(v7::get<0>(ttl::declval<v7::tuple<int, float, bool>>())), int>);
+            static_assert(ttl::is_same_v<__decltype(v7::get<1>(ttl::declval<v7::tuple<int, float, bool>>())), float>);
+            static_assert(ttl::is_same_v<__decltype(v7::get<2>(ttl::declval<v7::tuple<int, float, bool>>())), bool>);
+
+            static_assert(v7::tuple_size_v<v7::tuple<int, float, bool>> == 3);
+            static_assert(v7::tuple_size_v<v7::tuple<int>> == 1);
+
             v7::tuple<> v7_empty;
 
             auto t = v7::make_tuple(1, 2, 3);
@@ -231,6 +336,21 @@ void TupleTest()
 
         SECTION("v8::tuple tests")
         {
+            static_assert(ttl::is_same_v<v8::tuple_element<0, v8::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v8::tuple_element<1, v8::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v8::tuple_element<2, v8::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<v8::tuple_element<0, const v8::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v8::tuple_element<1, const v8::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v8::tuple_element<2, const v8::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<__decltype(v8::get<0>(ttl::declval<v8::tuple<int, float, bool>>())), int>);
+            static_assert(ttl::is_same_v<__decltype(v8::get<1>(ttl::declval<v8::tuple<int, float, bool>>())), float>);
+            static_assert(ttl::is_same_v<__decltype(v8::get<2>(ttl::declval<v8::tuple<int, float, bool>>())), bool>);
+
+            static_assert(v8::tuple_size_v<v8::tuple<int, float, bool>> == 3);
+            static_assert(v8::tuple_size_v<v8::tuple<int>> == 1);
+
             v8::tuple<> v8_empty;
 
             auto t = v8::make_tuple(1, 2, 3);
@@ -250,6 +370,23 @@ void TupleTest()
 
         SECTION("v9::tuple tests")
         {
+            static_assert(ttl::is_same_v<v9::tuple_element<0, v9::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v9::tuple_element<1, v9::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v9::tuple_element<2, v9::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<v9::tuple_element<0, const v9::tuple<int, float, bool>>::type, int>);
+            static_assert(ttl::is_same_v<v9::tuple_element<1, const v9::tuple<int, float, bool>>::type, float>);
+            static_assert(ttl::is_same_v<v9::tuple_element<2, const v9::tuple<int, float, bool>>::type, bool>);
+
+            static_assert(ttl::is_same_v<__decltype(v9::get<0>(ttl::declval<v9::tuple<int, float, bool>>())), int>);
+            static_assert(ttl::is_same_v<__decltype(v9::get<1>(ttl::declval<v9::tuple<int, float, bool>>())), float>);
+            static_assert(ttl::is_same_v<__decltype(v9::get<2>(ttl::declval<v9::tuple<int, float, bool>>())), bool>);
+
+            static_assert(v9::tuple_size_v<v9::tuple<int, float, bool>> == 3);
+            static_assert(v9::tuple_size_v<v9::tuple<int>> == 1);
+
+            static_assert(ttl::is_same_v<v9::index_sequence<0, 1, 2>, v9::make_index_sequence_for<int, float, bool>>);
+
             v9::tuple<> v9_empty;
 
             auto t = v9::make_tuple(1, 2, 3);
