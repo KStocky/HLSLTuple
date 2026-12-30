@@ -1,8 +1,13 @@
 #include "../benchmark/TupleBenchmarkWorkload.h"
 
+#include <Framework/AssertionsV1/ShaderTestFixture.h>
+
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
+#include <array>
+#include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <stdexcept>
 #include <unordered_set>
@@ -56,8 +61,8 @@ TEST_CASE("Tuple benchmark workloads preserve reuse patterns", "[benchmark]")
 TEST_CASE("Tuple benchmark sources isolate versions and preserve v1 aggregate initialization", "[benchmark]")
 {
     const tb::Cases cases{{"BenchmarkValue<0>", "BenchmarkValue<1>"}};
-    const std::string first = "(BenchmarkValue<0>)(input + 1u)";
-    const std::string second = "(BenchmarkValue<1>)(input + 2u)";
+    const std::string first = "(BenchmarkValue<0>)(Input[inputBase + 0u])";
+    const std::string second = "(BenchmarkValue<1>)(Input[inputBase + 1u])";
     for (const std::string_view version : tb::Versions)
     {
         const auto source = tb::MakeShaderSource(cases, version);
@@ -78,34 +83,130 @@ TEST_CASE("Tuple benchmark sources isolate versions and preserve v1 aggregate in
         }
         if (version == "direct")
         {
-            REQUIRE(workload.find("result += (" + first + ").value;") != std::string::npos);
-            REQUIRE(workload.find("result += (" + second + ").value;") != std::string::npos);
-            REQUIRE(workload.find("::make_tuple(") == std::string::npos);
+            REQUIRE(source.find("void produce_0(uint inputBase, out BenchmarkValue<0> element0, "
+                "out BenchmarkValue<1> element1)") != std::string::npos);
+            REQUIRE(source.find("element0 = " + first + ";") != std::string::npos);
+            REQUIRE(source.find("element1 = " + second + ";") != std::string::npos);
+            REQUIRE(workload.find("BenchmarkValue<0> element0;") != std::string::npos);
+            REQUIRE(workload.find("BenchmarkValue<1> element1;") != std::string::npos);
+            const auto callPosition = workload.find("produce_0(inputBase + 0u, element0, element1);");
+            REQUIRE(callPosition != std::string::npos);
+            for (const auto& read : {"result += element0.value;", "result += element1.value;"})
+            {
+                const auto readPosition = workload.find(read);
+                REQUIRE(readPosition != std::string::npos);
+                REQUIRE(callPosition < readPosition);
+            }
+            REQUIRE(source.find("::make_tuple(") == std::string::npos);
         }
         else
         {
             if (version == "v1")
             {
-                REQUIRE(workload.find("Tuple value = {" + second + ", " + first + "};") != std::string::npos);
-                REQUIRE(workload.find("::make_tuple(") == std::string::npos);
+                REQUIRE(source.find("v1::tuple<BenchmarkValue<0>, BenchmarkValue<1>> "
+                    "produce_0(uint inputBase)") != std::string::npos);
+                REQUIRE(source.find("result = {" + second + ", " + first + "};") != std::string::npos);
+                REQUIRE(source.find("::make_tuple(") == std::string::npos);
             }
             else
             {
-                REQUIRE(workload.find("Tuple value = " + std::string(version) + "::make_tuple("
+                REQUIRE(source.find("auto produce_0(uint inputBase)") != std::string::npos);
+                REQUIRE(source.find("return " + std::string(version) + "::make_tuple("
                     + first + ", " + second + ");") != std::string::npos);
-                REQUIRE(workload.find("Tuple value = {") == std::string::npos);
             }
-            const auto constructionPosition = workload.find("Tuple value = ");
-            REQUIRE(constructionPosition != std::string::npos);
+            const auto callPosition = workload.find("const auto value = produce_0(inputBase + 0u);");
+            REQUIRE(callPosition != std::string::npos);
             for (std::size_t index = 0; index < cases.front().size(); ++index)
             {
                 const auto read = "result += " + std::string(version) + "::get<"
                     + std::to_string(index) + ">(value).value;";
                 const auto readPosition = workload.find(read);
                 REQUIRE(readPosition != std::string::npos);
-                REQUIRE(constructionPosition < readPosition);
+                REQUIRE(callPosition < readPosition);
             }
         }
     }
 }
 
+TEST_CASE("Tuple benchmark sources reuse producers with distinct input ranges", "[benchmark]")
+{
+    const tb::Tuple first{"BenchmarkValue<0>", "BenchmarkValue<1>"};
+    const tb::Tuple second{"BenchmarkValue<2>"};
+    const tb::Cases cases{first, second, first};
+    for (const std::string_view version : tb::Versions)
+    {
+        CAPTURE(version);
+        const auto source = tb::MakeShaderSource(cases, version);
+        const auto workload = tb::MakeCaseSource(cases, version);
+        REQUIRE(source.find("const uint inputBase = inputIndex * 5u;") != std::string::npos);
+        for (const auto& signature : {"produce_0(uint inputBase", "produce_1(uint inputBase"})
+        {
+            REQUIRE(source.find(signature) != std::string::npos);
+            REQUIRE(source.find(signature) == source.rfind(signature));
+        }
+        REQUIRE(source.find("produce_2") == std::string::npos);
+        REQUIRE(workload.find("produce_0(inputBase + 0u") != std::string::npos);
+        REQUIRE(workload.find("produce_1(inputBase + 2u") != std::string::npos);
+        REQUIRE(workload.find("produce_0(inputBase + 3u") != std::string::npos);
+    }
+}
+
+TEST_CASE("Tuple benchmark producers return the expected values", "[benchmark]")
+{
+    stf::AssertionsV1::ShaderTestFixture fixture({
+        .Mappings{{"/Tests", std::filesystem::current_path() / "Shader"}}
+    });
+    const tb::Cases cases{
+        {"BenchmarkValue<0>"},
+        {"BenchmarkValue<0>", "BenchmarkValue<1>"},
+        {"BenchmarkValue<0>"},
+        {"BenchmarkValue<1>", "BenchmarkValue<2>", "BenchmarkValue<3>"}
+    };
+    const std::array<std::uint32_t, 21> values{
+        2, 3, 5, 7, 11, 13, 17,
+        19, 23, 29, 31, 37, 41, 43,
+        0xffffffffu, 1, 0, 0, 0, 0, 0
+    };
+    std::array<std::uint32_t, 81> inputData{};
+    for (std::size_t index = 0; index < values.size(); ++index)
+    {
+        inputData[index * 4] = values[index];
+    }
+    for (const std::string_view version : tb::Versions)
+    {
+        CAPTURE(version);
+        auto source = tb::MakeShaderSource(cases, version);
+        const std::string benchmarkInclude = "#include \"/Tests/TupleBenchmark.hlsl\"";
+        const auto includePosition = source.find(benchmarkInclude);
+        REQUIRE(includePosition != std::string::npos);
+        // The fixture binds value data, so use a constant-buffer array instead of an SRV.
+        source.replace(includePosition, benchmarkInclude.size(), R"(
+            template<uint Id>
+            struct BenchmarkValue { uint value; };
+            uint Input[21];
+        )");
+        source += R"(
+            #include "/Test/STF/ShaderTestFramework.hlsli"
+            [numthreads(1, 1, 1)]
+            void TupleBenchmarkProducerTest()
+            {
+                ASSERT(AreEqual, benchmark_evaluate(0u), 58u);
+                ASSERT(AreEqual, benchmark_evaluate(1u), 223u);
+                ASSERT(AreEqual, benchmark_evaluate(2u), 0u);
+            }
+        )";
+        REQUIRE(fixture.RunTest(
+            stf::AssertionsV1::ShaderTestFixture::RuntimeTestDesc{
+                .CompilationEnv{
+                    .Source = source,
+                    .CompilationFlags{
+                        L"-enable-16bit-types", L"-Wno-c++14-extensions", L"-Wno-hlsl-fold-expressions"
+                    },
+                    .ShaderModel = D3D_SHADER_MODEL_6_8
+                },
+                .TestName = "TupleBenchmarkProducerTest",
+                .Bindings{{"Input", inputData}},
+                .ThreadGroupCount{1, 1, 1}
+            }));
+    }
+}

@@ -21,6 +21,64 @@ namespace tuple_benchmark
             }
             return result;
         }
+
+        Cases UniqueCases(const Cases& cases)
+        {
+            Cases result;
+            for (const auto& types : cases)
+            {
+                if (std::ranges::find(result, types) == result.end())
+                {
+                    result.push_back(types);
+                }
+            }
+            return result;
+        }
+
+        std::string MakeProducerSource(const Cases& uniqueCases, std::string_view version)
+        {
+            std::string source;
+            for (std::size_t caseIndex = 0; caseIndex < uniqueCases.size(); ++caseIndex)
+            {
+                const auto& types = uniqueCases[caseIndex];
+                Tuple values;
+                for (std::size_t index = 0; index < types.size(); ++index)
+                {
+                    values.push_back(std::format("({})(Input[inputBase + {}u])", types[index], index));
+                }
+                if (version == "direct")
+                {
+                    Tuple parameters{"uint inputBase"};
+                    for (std::size_t index = 0; index < types.size(); ++index)
+                    {
+                        parameters.push_back(std::format("out {} element{}", types[index], index));
+                    }
+                    source += std::format("void produce_{}({})\n{{\n", caseIndex, Join(parameters));
+                    for (std::size_t index = 0; index < types.size(); ++index)
+                    {
+                        source += std::format("    element{} = {};\n", index, values[index]);
+                    }
+                }
+                else if (version == "v1")
+                {
+                    std::ranges::reverse(values);
+                    source += std::format(
+                        "v1::tuple<{}> produce_{}(uint inputBase)\n{{\n"
+                        "    const v1::tuple<{}> result = {{{}}};\n"
+                        "    return result;\n",
+                        Join(types), caseIndex, Join(types), Join(values));
+                }
+                else
+                {
+                    source += std::format(
+                        "auto produce_{}(uint inputBase)\n{{\n"
+                        "    return {}::make_tuple({});\n",
+                        caseIndex, version, Join(values));
+                }
+                source += "}\n";
+            }
+            return source;
+        }
     }
 
     Cases MakeCases(std::string_view scenario, int families, int maxArity)
@@ -89,45 +147,36 @@ namespace tuple_benchmark
             throw std::invalid_argument("Unknown tuple implementation");
         }
         std::string source;
+        const auto uniqueCases = UniqueCases(cases);
+        std::size_t inputOffset = 0;
         for (const auto& types : cases)
         {
-            const auto values = [&]
+            const auto producerIndex = std::ranges::find(uniqueCases, types) - uniqueCases.begin();
+            const auto inputArgument = std::format("inputBase + {}u", inputOffset);
+            source += "{\n";
+            if (version == "direct")
             {
-                Tuple result;
+                Tuple arguments{inputArgument};
                 for (std::size_t index = 0; index < types.size(); ++index)
                 {
-                    result.push_back(std::format("({})(input + {}u)", types[index], index + 1));
+                    source += std::format("    {} element{};\n", types[index], index);
+                    arguments.push_back(std::format("element{}", index));
                 }
-                return result;
-            }();
-            source += "{\n";
-            if (version != "direct")
+                source += std::format("    produce_{}({});\n", producerIndex, Join(arguments));
+            }
+            else
             {
-                const auto initializer = [&]
-                {
-                    if (version == "v1")
-                    {
-                        auto initializers = values;
-                        std::ranges::reverse(initializers);
-                        return std::format("{{{}}}", Join(initializers));
-                    }
-                    return std::format("{}::make_tuple({})", version, Join(values));
-                }();
-                source += std::format(
-                    R"(
-                    using Tuple = {0}::tuple<{1}>;
-                    Tuple value = {2};
-                    )",
-                    version, Join(types), initializer);
+                source += std::format("    const auto value = produce_{}({});\n", producerIndex, inputArgument);
             }
             for (std::size_t index = 0; index < types.size(); ++index)
             {
                 const auto expression = version == "direct"
-                    ? std::format("({})", values[index])
+                    ? std::format("element{}", index)
                     : std::format("{}::get<{}>(value)", version, index);
                 source += std::format("    result += {}.value;\n", expression);
             }
             source += "}\n";
+            inputOffset += types.size();
         }
         return source;
     }
@@ -137,6 +186,11 @@ namespace tuple_benchmark
         if (std::ranges::find(Versions, version) == Versions.end())
         {
             throw std::invalid_argument("Unknown tuple implementation");
+        }
+        std::size_t elementsPerInvocation = 0;
+        for (const auto& types : cases)
+        {
+            elementsPerInvocation += types.size();
         }
         const auto source = [&]
         {
@@ -151,13 +205,16 @@ namespace tuple_benchmark
             R"(
             {0}
             #include "/Tests/TupleBenchmark.hlsl"
-            uint benchmark_evaluate(uint input)
+            {1}
+            uint benchmark_evaluate(uint inputIndex)
             {{
+                const uint inputBase = inputIndex * {2}u;
                 uint result = 0;
-                {1}
+                {3}
                 return result;
             }}
             )",
-            source, MakeCaseSource(cases, version));
+            source, MakeProducerSource(UniqueCases(cases), version), elementsPerInvocation,
+            MakeCaseSource(cases, version));
     }
 }
