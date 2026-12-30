@@ -96,7 +96,7 @@ namespace tuple_benchmark
                 Tuple result;
                 for (std::size_t index = 0; index < types.size(); ++index)
                 {
-                    result.push_back(std::format("({})((input + {}u) & 31u)", types[index], index + 1));
+                    result.push_back(std::format("({})(input + {}u)", types[index], index + 1));
                 }
                 return result;
             }();
@@ -123,9 +123,9 @@ namespace tuple_benchmark
             for (std::size_t index = 0; index < types.size(); ++index)
             {
                 const auto expression = version == "direct"
-                    ? values[index]
+                    ? std::format("({})", values[index])
                     : std::format("{}::get<{}>(value)", version, index);
-                source += std::format("    result += benchmark_read({});\n", expression);
+                source += std::format("    result += {}.value;\n", expression);
             }
             source += "}\n";
         }

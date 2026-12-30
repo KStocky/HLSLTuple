@@ -56,8 +56,8 @@ TEST_CASE("Tuple benchmark workloads preserve reuse patterns", "[benchmark]")
 TEST_CASE("Tuple benchmark sources isolate versions and preserve v1 aggregate initialization", "[benchmark]")
 {
     const tb::Cases cases{{"BenchmarkValue<0>", "BenchmarkValue<1>"}};
-    const std::string first = "(BenchmarkValue<0>)((input + 1u) & 31u)";
-    const std::string second = "(BenchmarkValue<1>)((input + 2u) & 31u)";
+    const std::string first = "(BenchmarkValue<0>)(input + 1u)";
+    const std::string second = "(BenchmarkValue<1>)(input + 2u)";
     for (const std::string_view version : tb::Versions)
     {
         const auto source = tb::MakeShaderSource(cases, version);
@@ -66,6 +66,7 @@ TEST_CASE("Tuple benchmark sources isolate versions and preserve v1 aggregate in
         REQUIRE(workload.find("static_assert") == std::string::npos);
         REQUIRE(workload.find("::tuple_element<") == std::string::npos);
         REQUIRE(workload.find("::set<") == std::string::npos);
+        REQUIRE(workload.find("benchmark_read") == std::string::npos);
         for (const std::string_view candidate : tb::Versions)
         {
             if (candidate == "direct")
@@ -77,7 +78,8 @@ TEST_CASE("Tuple benchmark sources isolate versions and preserve v1 aggregate in
         }
         if (version == "direct")
         {
-            REQUIRE(workload.find("result += benchmark_read(" + first + ");") != std::string::npos);
+            REQUIRE(workload.find("result += (" + first + ").value;") != std::string::npos);
+            REQUIRE(workload.find("result += (" + second + ").value;") != std::string::npos);
             REQUIRE(workload.find("::make_tuple(") == std::string::npos);
         }
         else
@@ -97,8 +99,8 @@ TEST_CASE("Tuple benchmark sources isolate versions and preserve v1 aggregate in
             REQUIRE(constructionPosition != std::string::npos);
             for (std::size_t index = 0; index < cases.front().size(); ++index)
             {
-                const auto read = "result += benchmark_read(" + std::string(version) + "::get<"
-                    + std::to_string(index) + ">(value));";
+                const auto read = "result += " + std::string(version) + "::get<"
+                    + std::to_string(index) + ">(value).value;";
                 const auto readPosition = workload.find(read);
                 REQUIRE(readPosition != std::string::npos);
                 REQUIRE(constructionPosition < readPosition);

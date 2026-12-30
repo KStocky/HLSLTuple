@@ -4,12 +4,6 @@ struct BenchmarkValue
     uint value;
 };
 
-template<uint Id>
-uint benchmark_read(BenchmarkValue<Id> value)
-{
-    return value.value;
-}
-
 uint benchmark_evaluate(uint input);
 
 StructuredBuffer<uint> Input : register(t0);
