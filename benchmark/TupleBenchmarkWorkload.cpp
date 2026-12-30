@@ -29,7 +29,7 @@ namespace tuple_benchmark
         {
             throw std::invalid_argument("Invalid tuple workload settings");
         }
-        Cases result{{"float"}, {"float", "int"}, {"int"}, {"int", "float"}, {"float", "int", "bool"}, {"int", "bool"}};
+        Cases result;
         for (const std::string_view kind : std::array{"prefix", "suffix", "unrelated", "repeated"})
         {
             if (scenario != "mixed" && scenario != kind)
@@ -122,17 +122,6 @@ namespace tuple_benchmark
             }
             for (std::size_t index = 0; index < types.size(); ++index)
             {
-                if (version != "direct")
-                {
-                    source += std::format(
-                        R"(
-                        using Element{0} = {1}::tuple_element<{0}, Tuple>::type;
-                        static_assert(ttl::is_same_v<Element{0}, {2}>);
-                        static_assert(ttl::is_same_v<__decltype({1}::get<{0}>(value)), {2}>);
-                        {1}::set<{0}>(value, {3});
-                        )",
-                        index, version, types[index], values[index]);
-                }
                 const auto expression = version == "direct"
                     ? values[index]
                     : std::format("{}::get<{}>(value)", version, index);

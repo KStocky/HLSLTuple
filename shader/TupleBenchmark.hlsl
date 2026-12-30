@@ -4,11 +4,6 @@ struct BenchmarkValue
     uint value;
 };
 
-uint benchmark_read(uint value) { return value; }
-uint benchmark_read(int value) { return (uint)value; }
-uint benchmark_read(float value) { return (uint)value; }
-uint benchmark_read(bool value) { return (uint)value; }
-
 template<uint Id>
 uint benchmark_read(BenchmarkValue<Id> value)
 {
